@@ -1,0 +1,52 @@
+<Window x:Class="TaskManagement.WpfClient.DashboardWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Task Management" Height="700" Width="1100" 
+        WindowStartupLocation="CenterScreen" Background="#1E1E1E">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="200" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <Border Grid.Column="0" Background="#252526">
+            <StackPanel>
+                <TextBlock Text="Меню" Foreground="#AAAAAA" Margin="20,20,0,10" FontWeight="Bold"/>
+                <Button Content="Задачи" Background="Transparent" Foreground="White" HorizontalAlignment="Stretch" Height="40" Margin="10,0" BorderThickness="0" FontSize="16"/>
+                <Button Content="Проекты" Background="Transparent" Foreground="White" HorizontalAlignment="Stretch" Height="40" Margin="10,0" BorderThickness="0" FontSize="16"/>
+            </StackPanel>
+        </Border>
+
+        <Grid Grid.Column="1" Margin="20">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <TextBlock Text="Управление задачами" Foreground="White" FontSize="28" FontWeight="Bold" Margin="0,0,0,20"/>
+
+            <Border Grid.Row="1" Background="#252526" CornerRadius="8" Padding="15">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <StackPanel Orientation="Horizontal" Grid.Row="0" Margin="0,0,0,15">
+                        <Button Content="+ Добавить задачу" Width="160" Height="35" Background="#0078D7" Foreground="White" BorderThickness="0" Click="AddTask_Click"/>
+                    </StackPanel>
+
+                    <DataGrid Grid.Row="1" x:Name="TasksDataGrid" AutoGenerateColumns="False" IsReadOnly="True" 
+                              Background="#1E1E1E" Foreground="White" RowBackground="#1E1E1E" AlternatingRowBackground="#252526"
+                              BorderThickness="0" GridLinesVisibility="None" HeadersVisibility="Column">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Название" Binding="{Binding Title}" Width="*"/>
+                            <DataGridTextColumn Header="Статус" Binding="{Binding Status}" Width="120"/>
+                            <DataGridTextColumn Header="Приоритет" Binding="{Binding Priority}" Width="100"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</Window>
