@@ -16,13 +16,47 @@ namespace TaskManagement.WpfClient;
 
 public partial class DashboardWindow : Window
 {
+    private readonly ApiClient _apiClient;
+    private readonly string _defaultProjectId = "b881d9d0-adbf-40e7-bad2-81d75868c60f";
+
     public DashboardWindow()
     {
         InitializeComponent();
+        _apiClient = new ApiClient();
+
+        Loaded += async (s, e) => await LoadTasksAsync();
     }
 
-    private void AddTask_Click(object sender, RoutedEventArgs e)
+    private async Task LoadTasksAsync()
     {
-        MessageBox.Show("База данных еще не подключена.", "В разработке", MessageBoxButton.OK, MessageBoxImage.Information);
+        try
+        {
+            var tasks = await _apiClient.GetTasksAsync();
+            TasksDataGrid.ItemsSource = tasks;
+        }
+        catch (Exception ex)
+        {
+            // Показываем реальную ошибку сети или сервера!
+            MessageBox.Show($"Ошибка загрузки: {ex.Message}", "Ошибка API", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+    }
+
+    private async void AddTask_Click(object sender, RoutedEventArgs e)
+    {
+        var addWindow = new AddTaskWindow();
+        addWindow.Owner = this;
+
+        if (addWindow.ShowDialog() == true)
+        {
+            try
+            {
+                await _apiClient.CreateTaskAsync(addWindow.TaskTitle, addWindow.TaskDescription, addWindow.TaskPriority, _defaultProjectId);
+                await LoadTasksAsync(); // Обновляем таблицу
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Ошибка добавления: {ex.Message}", "Ошибка API", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
     }
 }

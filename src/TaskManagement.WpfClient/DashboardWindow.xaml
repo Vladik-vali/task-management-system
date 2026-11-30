@@ -9,6 +9,7 @@
             <ColumnDefinition Width="*" />
         </Grid.ColumnDefinitions>
 
+        <!-- Боковое меню -->
         <Border Grid.Column="0" Background="#252526">
             <StackPanel>
                 <TextBlock Text="Меню" Foreground="#AAAAAA" Margin="20,20,0,10" FontWeight="Bold"/>
@@ -17,6 +18,7 @@
             </StackPanel>
         </Border>
 
+        <!-- Основная часть -->
         <Grid Grid.Column="1" Margin="20">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
@@ -32,18 +34,36 @@
                         <RowDefinition Height="*"/>
                     </Grid.RowDefinitions>
 
+                    <!-- Панель инструментов -->
                     <StackPanel Orientation="Horizontal" Grid.Row="0" Margin="0,0,0,15">
                         <Button Content="+ Добавить задачу" Width="160" Height="35" Background="#0078D7" Foreground="White" BorderThickness="0" Click="AddTask_Click"/>
                     </StackPanel>
 
+                    <!-- Таблица задач с исправленными стилями -->
                     <DataGrid Grid.Row="1" x:Name="TasksDataGrid" AutoGenerateColumns="False" IsReadOnly="True" 
-                              Background="#1E1E1E" Foreground="White" RowBackground="#1E1E1E" AlternatingRowBackground="#252526"
+                              Background="#1E1E1E" Foreground="White" 
+                              RowBackground="#1E1E1E" AlternatingRowBackground="#252526"
                               BorderThickness="0" GridLinesVisibility="None" HeadersVisibility="Column">
+                        
                         <DataGrid.Columns>
-                            <DataGridTextColumn Header="Название" Binding="{Binding Title}" Width="*"/>
-                            <DataGridTextColumn Header="Статус" Binding="{Binding Status}" Width="120"/>
-                            <DataGridTextColumn Header="Приоритет" Binding="{Binding Priority}" Width="100"/>
+                            <DataGridTextColumn Header="Название" Binding="{Binding Title}" Width="*" />
+                            <DataGridTextColumn Header="Статус" Binding="{Binding Status}" Width="120" />
+                            <DataGridTextColumn Header="Приоритет" Binding="{Binding Priority}" Width="100" />
                         </DataGrid.Columns>
+
+                        <!-- Стили для текста внутри таблицы -->
+                        <DataGrid.Resources>
+                            <Style TargetType="DataGridColumnHeader">
+                                <Setter Property="Background" Value="#333333" />
+                                <Setter Property="Foreground" Value="White" />
+                                <Setter Property="Padding" Value="10,5" />
+                            </Style>
+                            <Style TargetType="DataGridCell">
+                                <Setter Property="Foreground" Value="White" />
+                                <Setter Property="Background" Value="Transparent" />
+                                <Setter Property="BorderThickness" Value="0" />
+                            </Style>
+                        </DataGrid.Resources>
                     </DataGrid>
                 </Grid>
             </Border>
