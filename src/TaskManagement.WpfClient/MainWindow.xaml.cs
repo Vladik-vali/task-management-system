@@ -20,9 +20,17 @@ public partial class MainWindow : Window
 
     private void LoginButton_Click(object sender, RoutedEventArgs e)
     {
-        var dashboard = new DashboardWindow();
-        dashboard.Show();
-        this.Close();
+        // Проверка на пустые поля
+        if (string.IsNullOrWhiteSpace(LoginTextBox.Text) || string.IsNullOrWhiteSpace(PasswordBox.Password))
+        {
+            MessageBox.Show("Введите логин и пароль!", "Ошибка", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+
+        // Открываем ОКНО ПРОЕКТОВ (а не задач!)
+        var projectsWindow = new ProjectsWindow();
+        projectsWindow.Show();
+        this.Close(); 
     }
 
     private void CloseButton_Click(object sender, RoutedEventArgs e)

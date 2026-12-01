@@ -1,3 +1,4 @@
+using System;
 using System.Windows;
 using System.Windows.Controls;
 
@@ -8,10 +9,17 @@ public partial class AddTaskWindow : Window
     public string TaskTitle { get; private set; } = string.Empty;
     public string TaskDescription { get; private set; } = string.Empty;
     public string TaskPriority { get; private set; } = "Medium";
+    public Guid SelectedProjectId { get; private set; }
 
     public AddTaskWindow()
     {
         InitializeComponent();
+    }
+
+    // Метод для установки ID проекта извне
+    public void SetProjectId(Guid projectId)
+    {
+        SelectedProjectId = projectId;
     }
 
     private void CreateButton_Click(object sender, RoutedEventArgs e)
@@ -30,6 +38,6 @@ public partial class AddTaskWindow : Window
             TaskPriority = selectedItem.Content.ToString() ?? "Medium";
         }
 
-        DialogResult = true; // Закрываем окно с успехом
+        DialogResult = true;
     }
 }

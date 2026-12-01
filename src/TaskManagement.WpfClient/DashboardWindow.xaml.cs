@@ -17,12 +17,17 @@ namespace TaskManagement.WpfClient;
 public partial class DashboardWindow : Window
 {
     private readonly ApiClient _apiClient;
-    private readonly string _defaultProjectId = "9c52ee07-08fc-4951-ba5f-624b8eb5a809";
+    private readonly Guid _currentProjectId;
 
-    public DashboardWindow()
+    public DashboardWindow(Guid projectId, string projectTitle)
     {
         InitializeComponent();
         _apiClient = new ApiClient();
+        _currentProjectId = projectId;
+        
+        // Устанавливаем заголовок с названием проекта
+        HeaderText.Text = $"Задачи проекта: {projectTitle}";
+        
         Loaded += async (s, e) => await LoadTasksAsync();
     }
 
@@ -30,8 +35,13 @@ public partial class DashboardWindow : Window
     {
         try
         {
-            var tasks = await _apiClient.GetTasksAsync();
-            TasksListBox.ItemsSource = tasks;
+            // Получаем все задачи из API
+            var allTasks = await _apiClient.GetTasksAsync();
+            
+            // Фильтруем задачи: показываем только те, что принадлежат текущему проекту
+            var filteredTasks = allTasks.Where(t => t.ProjectId == _currentProjectId).ToList();
+            
+            TasksListBox.ItemsSource = filteredTasks;
         }
         catch (Exception ex)
         {
@@ -43,12 +53,15 @@ public partial class DashboardWindow : Window
     {
         var addWindow = new AddTaskWindow();
         addWindow.Owner = this;
+        
+        // Передаем ID проекта в окно добавления, чтобы не спрашивать его
+        addWindow.SetProjectId(_currentProjectId);
 
         if (addWindow.ShowDialog() == true)
         {
             try
             {
-                await _apiClient.CreateTaskAsync(addWindow.TaskTitle, addWindow.TaskDescription, addWindow.TaskPriority, _defaultProjectId);
+                await _apiClient.CreateTaskAsync(addWindow.TaskTitle, addWindow.TaskDescription, addWindow.TaskPriority, _currentProjectId.ToString());
                 await LoadTasksAsync(); 
             }
             catch (Exception ex)
@@ -110,5 +123,13 @@ public partial class DashboardWindow : Window
         {
             MessageBox.Show("Пожалуйста, выберите задачу для удаления.", "Внимание", MessageBoxButton.OK, MessageBoxImage.Information);
         }
+    }
+
+    private void BackToProjects_Click(object sender, RoutedEventArgs e)
+    {
+        // Возвращаемся к списку проектов
+        var projectsWindow = new ProjectsWindow();
+        projectsWindow.Show();
+        this.Close();
     }
 }

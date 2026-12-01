@@ -1,7 +1,6 @@
 using System.Net.Http;
 using System;
 using System.Net.Http.Json;
-using System.Text.Json;
 using System.Threading.Tasks;
 using System.Collections.Generic;
 
@@ -62,6 +61,38 @@ public class ApiClient
     public async Task DeleteTaskAsync(Guid id)
     {
         var response = await _http.DeleteAsync($"tasks/{id}");
+        response.EnsureSuccessStatusCode();
+    }
+
+    public async Task<List<ProjectDto>> GetProjectsAsync()
+    {
+        var response = await _http.GetAsync("projects");
+        response.EnsureSuccessStatusCode();
+        var projects = await response.Content.ReadFromJsonAsync<List<ProjectDto>>();
+        return projects ?? new List<ProjectDto>();
+    }
+    
+    public async Task CreateProjectAsync(string title, string description)
+    {
+        var newProject = new
+        {
+            title = title,
+            description = description
+        };
+
+        var response = await _http.PostAsJsonAsync("projects", newProject);
+        response.EnsureSuccessStatusCode();
+    }
+
+        public async Task UpdateProjectAsync(Guid id, string title, string description)
+    {
+        var response = await _http.PutAsJsonAsync($"projects/{id}", new { title, description });
+        response.EnsureSuccessStatusCode();
+    }
+
+    public async Task DeleteProjectAsync(Guid id)
+    {
+        var response = await _http.DeleteAsync($"projects/{id}");
         response.EnsureSuccessStatusCode();
     }
 }
