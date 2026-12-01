@@ -39,4 +39,29 @@ public class TasksController : ControllerBase
         // Возвращаем созданную задачу
         return CreatedAtAction(nameof(GetTasks), new { id = task.Id }, task);
     }
+
+    // PUT: api/tasks/{id}
+    [HttpPut("{id}")]
+    public async Task<IActionResult> UpdateTask(Guid id, TaskItem updatedTask)
+    {
+        var task = await _context.Tasks.FindAsync(id);
+        if (task == null)
+        {
+            return NotFound();
+        }
+
+        // Обновляем поля (кроме Id и ProjectId)
+        task.Title = updatedTask.Title;
+        task.Description = updatedTask.Description;
+        task.Status = updatedTask.Status;
+        task.Priority = updatedTask.Priority;
+        
+        if (updatedTask.DueDate.HasValue)
+        {
+            task.DueDate = updatedTask.DueDate;
+        }
+
+        await _context.SaveChangesAsync();
+        return NoContent(); // Возвращаем 204 (успех, без тела ответа)
+    }
 }

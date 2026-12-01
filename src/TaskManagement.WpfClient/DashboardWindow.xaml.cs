@@ -23,7 +23,6 @@ public partial class DashboardWindow : Window
     {
         InitializeComponent();
         _apiClient = new ApiClient();
-
         Loaded += async (s, e) => await LoadTasksAsync();
     }
 
@@ -31,14 +30,12 @@ public partial class DashboardWindow : Window
     {
         try
         {
-            Console.WriteLine("Попытка подключения к API...");
             var tasks = await _apiClient.GetTasksAsync();
-            TasksDataGrid.ItemsSource = tasks;
-            Console.WriteLine($"Успешно загружено {tasks.Count} задач.");
+            // Теперь привязываем данные к ListBox, а не к DataGrid
+            TasksListBox.ItemsSource = tasks;
         }
         catch (Exception ex)
         {
-            Console.WriteLine($"ОШИБКА: {ex.Message}");
             MessageBox.Show($"Ошибка загрузки: {ex.Message}", "Ошибка API", MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }
@@ -53,12 +50,39 @@ public partial class DashboardWindow : Window
             try
             {
                 await _apiClient.CreateTaskAsync(addWindow.TaskTitle, addWindow.TaskDescription, addWindow.TaskPriority, _defaultProjectId);
-                await LoadTasksAsync(); // Обновляем таблицу
+                await LoadTasksAsync(); 
             }
             catch (Exception ex)
             {
                 MessageBox.Show($"Ошибка добавления: {ex.Message}", "Ошибка API", MessageBoxButton.OK, MessageBoxImage.Error);
             }
+        }
+    }
+
+    private async void EditTask_Click(object sender, RoutedEventArgs e)
+    {
+        // Теперь проверяем SelectedItem у ListBox
+        if (TasksListBox.SelectedItem is TaskDto selectedTask)
+        {
+            var editWindow = new EditTaskWindow(selectedTask);
+            editWindow.Owner = this;
+
+            if (editWindow.ShowDialog() == true)
+            {
+                try
+                {
+                    await _apiClient.UpdateTaskAsync(selectedTask.Id, editWindow.UpdatedTask);
+                    await LoadTasksAsync();
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show($"Ошибка обновления: {ex.Message}", "Ошибка API", MessageBoxButton.OK, MessageBoxImage.Error);
+                }
+            }
+        }
+        else
+        {
+            MessageBox.Show("Пожалуйста, выберите задачу для редактирования.", "Внимание", MessageBoxButton.OK, MessageBoxImage.Information);
         }
     }
 }

@@ -48,4 +48,18 @@ public class ApiClient
         var response = await _http.PostAsJsonAsync("tasks", newTask);
         response.EnsureSuccessStatusCode();
     }
+
+        public async Task UpdateTaskAsync(Guid id, TaskDto task)
+    {
+        // Отправляем PUT запрос с обновленными данными
+        var response = await _http.PutAsJsonAsync($"tasks/{id}", new
+        {
+            title = task.Title,
+            description = task.Description,
+            status = task.Status,
+            priority = task.Priority,
+            dueDate = task.DueDate
+        });
+        response.EnsureSuccessStatusCode();
+    }
 }
