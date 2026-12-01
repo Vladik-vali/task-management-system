@@ -39,6 +39,7 @@
                     <StackPanel Orientation="Horizontal" Grid.Row="0" Margin="0,0,0,15">
                         <Button Content="+ Добавить задачу" Width="160" Height="35" Background="#0078D7" Foreground="White" BorderThickness="0" Click="AddTask_Click"/>
                         <Button Content="Редактировать" Width="160" Height="35" Margin="10,0,0,0" Background="#333333" Foreground="White" BorderThickness="0" Click="EditTask_Click"/>
+			<Button Content="Удалить" Width="160" Height="35" Margin="10,0,0,0" Background="#D13438" Foreground="White" BorderThickness="0" Click="DeleteTask_Click"/>
                     </StackPanel>
 
                     <!-- Заголовки таблицы -->

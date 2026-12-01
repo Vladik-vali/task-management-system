@@ -31,7 +31,6 @@ public partial class DashboardWindow : Window
         try
         {
             var tasks = await _apiClient.GetTasksAsync();
-            // Теперь привязываем данные к ListBox, а не к DataGrid
             TasksListBox.ItemsSource = tasks;
         }
         catch (Exception ex)
@@ -61,7 +60,6 @@ public partial class DashboardWindow : Window
 
     private async void EditTask_Click(object sender, RoutedEventArgs e)
     {
-        // Теперь проверяем SelectedItem у ListBox
         if (TasksListBox.SelectedItem is TaskDto selectedTask)
         {
             var editWindow = new EditTaskWindow(selectedTask);
@@ -83,6 +81,34 @@ public partial class DashboardWindow : Window
         else
         {
             MessageBox.Show("Пожалуйста, выберите задачу для редактирования.", "Внимание", MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+    }
+
+    private async void DeleteTask_Click(object sender, RoutedEventArgs e)
+    {
+        if (TasksListBox.SelectedItem is TaskDto selectedTask)
+        {
+            var result = MessageBox.Show($"Вы уверены, что хотите удалить задачу \"{selectedTask.Title}\"?", 
+                                         "Подтверждение удаления", 
+                                         MessageBoxButton.YesNo, 
+                                         MessageBoxImage.Warning);
+
+            if (result == MessageBoxResult.Yes)
+            {
+                try
+                {
+                    await _apiClient.DeleteTaskAsync(selectedTask.Id);
+                    await LoadTasksAsync(); 
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show($"Ошибка удаления: {ex.Message}", "Ошибка API", MessageBoxButton.OK, MessageBoxImage.Error);
+                }
+            }
+        }
+        else
+        {
+            MessageBox.Show("Пожалуйста, выберите задачу для удаления.", "Внимание", MessageBoxButton.OK, MessageBoxImage.Information);
         }
     }
 }

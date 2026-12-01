@@ -13,16 +13,13 @@ public class ApiClient
 
     public ApiClient()
     {
-        // Создаем "глухой" обработчик, который игнорирует сертификаты и системные прокси
         var handler = new HttpClientHandler
         {
             ServerCertificateCustomValidationCallback = (sender, cert, chain, sslPolicyErrors) => true,
-            UseProxy = false, // Отключаем прокси
+            UseProxy = false,
             AllowAutoRedirect = true
         };
-        
         _http = new HttpClient(handler);
-        // Явно указываем HTTP, чтобы не было попыток перекинуть на HTTPS
         _http.BaseAddress = new Uri("http://127.0.0.1:5191/api/"); 
     }
 
@@ -49,9 +46,8 @@ public class ApiClient
         response.EnsureSuccessStatusCode();
     }
 
-        public async Task UpdateTaskAsync(Guid id, TaskDto task)
+    public async Task UpdateTaskAsync(Guid id, TaskDto task)
     {
-        // Отправляем PUT запрос с обновленными данными
         var response = await _http.PutAsJsonAsync($"tasks/{id}", new
         {
             title = task.Title,
@@ -60,6 +56,12 @@ public class ApiClient
             priority = task.Priority,
             dueDate = task.DueDate
         });
+        response.EnsureSuccessStatusCode();
+    }
+
+    public async Task DeleteTaskAsync(Guid id)
+    {
+        var response = await _http.DeleteAsync($"tasks/{id}");
         response.EnsureSuccessStatusCode();
     }
 }
