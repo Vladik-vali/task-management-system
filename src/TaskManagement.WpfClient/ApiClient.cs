@@ -13,16 +13,23 @@ public class ApiClient
 
     public ApiClient()
     {
-        _http = new HttpClient();
-        _http.BaseAddress = new Uri("http://localhost:5191/api/");
+        // Создаем "глухой" обработчик, который игнорирует сертификаты и системные прокси
+        var handler = new HttpClientHandler
+        {
+            ServerCertificateCustomValidationCallback = (sender, cert, chain, sslPolicyErrors) => true,
+            UseProxy = false, // Отключаем прокси
+            AllowAutoRedirect = true
+        };
+        
+        _http = new HttpClient(handler);
+        // Явно указываем HTTP, чтобы не было попыток перекинуть на HTTPS
+        _http.BaseAddress = new Uri("http://127.0.0.1:5191/api/"); 
     }
 
     public async Task<List<TaskDto>> GetTasksAsync()
     {
         var response = await _http.GetAsync("tasks");
         response.EnsureSuccessStatusCode();
-
-
         var tasks = await response.Content.ReadFromJsonAsync<List<TaskDto>>();
         return tasks ?? new List<TaskDto>();
     }

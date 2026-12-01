@@ -17,7 +17,7 @@ namespace TaskManagement.WpfClient;
 public partial class DashboardWindow : Window
 {
     private readonly ApiClient _apiClient;
-    private readonly string _defaultProjectId = "b881d9d0-adbf-40e7-bad2-81d75868c60f";
+    private readonly string _defaultProjectId = "9c52ee07-08fc-4951-ba5f-624b8eb5a809";
 
     public DashboardWindow()
     {
@@ -31,12 +31,14 @@ public partial class DashboardWindow : Window
     {
         try
         {
+            Console.WriteLine("Попытка подключения к API...");
             var tasks = await _apiClient.GetTasksAsync();
             TasksDataGrid.ItemsSource = tasks;
+            Console.WriteLine($"Успешно загружено {tasks.Count} задач.");
         }
         catch (Exception ex)
         {
-            // Показываем реальную ошибку сети или сервера!
+            Console.WriteLine($"ОШИБКА: {ex.Message}");
             MessageBox.Show($"Ошибка загрузки: {ex.Message}", "Ошибка API", MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }
