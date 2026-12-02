@@ -30,7 +30,7 @@ public class ApiClient
         return tasks ?? new List<TaskDto>();
     }
 
-    public async Task CreateTaskAsync(string title, string description, string priority, string projectId)
+    public async Task CreateTaskAsync(string title, string description, string priority, string projectId, DateTime? dueDate)
     {
         var newTask = new
         {
@@ -38,7 +38,8 @@ public class ApiClient
             description = description,
             status = "ToDo",
             priority = priority,
-            projectId = projectId
+            projectId = projectId,
+            dueDate = dueDate
         };
 
         var response = await _http.PostAsJsonAsync("tasks", newTask);
@@ -71,7 +72,7 @@ public class ApiClient
         var projects = await response.Content.ReadFromJsonAsync<List<ProjectDto>>();
         return projects ?? new List<ProjectDto>();
     }
-    
+
     public async Task CreateProjectAsync(string title, string description)
     {
         var newProject = new
@@ -81,10 +82,14 @@ public class ApiClient
         };
 
         var response = await _http.PostAsJsonAsync("projects", newProject);
-        response.EnsureSuccessStatusCode();
+        
+        if (!response.IsSuccessStatusCode)
+        {
+            throw new Exception("Проект с таким названием уже существует.");
+        }
     }
 
-        public async Task UpdateProjectAsync(Guid id, string title, string description)
+    public async Task UpdateProjectAsync(Guid id, string title, string description)
     {
         var response = await _http.PutAsJsonAsync($"projects/{id}", new { title, description });
         response.EnsureSuccessStatusCode();
@@ -94,5 +99,11 @@ public class ApiClient
     {
         var response = await _http.DeleteAsync($"projects/{id}");
         response.EnsureSuccessStatusCode();
+    }
+
+    public async Task<bool> LoginAsync(string username, string password)
+    {
+        var response = await _http.PostAsJsonAsync("auth/login", new { Username = username, Password = password });
+        return response.IsSuccessStatusCode;
     }
 }

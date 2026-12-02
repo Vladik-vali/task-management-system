@@ -25,8 +25,11 @@
                 <RowDefinition Height="*"/>
             </Grid.RowDefinitions>
 
-            <!-- Заголовок (сюда подставляется название проекта) -->
-            <TextBlock x:Name="HeaderText" Text="Управление задачами" Foreground="White" FontSize="28" FontWeight="Bold" Margin="0,0,0,20"/>
+            <!-- Заголовок и статистика -->
+            <StackPanel Grid.Row="0" Margin="0,0,0,20">
+                <TextBlock x:Name="HeaderText" Text="Управление задачами" Foreground="White" FontSize="28" FontWeight="Bold" Margin="0,0,0,5"/>
+                <TextBlock x:Name="ProjectStatsText" Foreground="#AAAAAA" FontSize="14"/>
+            </StackPanel>
 
             <Border Grid.Row="1" Background="#252526" CornerRadius="8" Padding="15">
                 <Grid>
@@ -41,6 +44,9 @@
                         <Button Content="+ Добавить задачу" Width="160" Height="35" Background="#0078D7" Foreground="White" BorderThickness="0" Click="AddTask_Click"/>
                         <Button Content="Редактировать" Width="160" Height="35" Margin="10,0,0,0" Background="#333333" Foreground="White" BorderThickness="0" Click="EditTask_Click"/>
                         <Button Content="Удалить" Width="160" Height="35" Margin="10,0,0,0" Background="#D13438" Foreground="White" BorderThickness="0" Click="DeleteTask_Click"/>
+                        
+                        <!-- Поле поиска -->
+                        <TextBox x:Name="SearchTextBox" Width="200" Height="35" Margin="20,0,0,0" Background="#333333" Foreground="White" BorderBrush="#555555" TextChanged="SearchTextBox_TextChanged" ToolTip="Поиск по названию..."/>
                     </StackPanel>
 
                     <!-- Заголовки таблицы -->
@@ -49,10 +55,12 @@
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="120" />
                             <ColumnDefinition Width="100" />
+                            <ColumnDefinition Width="100" /> <!-- Колонка для срока -->
                         </Grid.ColumnDefinitions>
                         <TextBlock Text="Название" Foreground="#AAAAAA" FontWeight="Bold" Grid.Column="0" Padding="5"/>
                         <TextBlock Text="Статус" Foreground="#AAAAAA" FontWeight="Bold" Grid.Column="1" Padding="5"/>
                         <TextBlock Text="Приоритет" Foreground="#AAAAAA" FontWeight="Bold" Grid.Column="2" Padding="5"/>
+                        <TextBlock Text="Срок" Foreground="#AAAAAA" FontWeight="Bold" Grid.Column="3" Padding="5"/>
                     </Grid>
 
                     <!-- Список задач -->
@@ -82,10 +90,12 @@
                                         <ColumnDefinition Width="*" />
                                         <ColumnDefinition Width="120" />
                                         <ColumnDefinition Width="100" />
+                                        <ColumnDefinition Width="100" />
                                     </Grid.ColumnDefinitions>
                                     <TextBlock Text="{Binding Title}" Grid.Column="0" VerticalAlignment="Center"/>
                                     <TextBlock Text="{Binding Status}" Grid.Column="1" VerticalAlignment="Center"/>
                                     <TextBlock Text="{Binding Priority}" Grid.Column="2" VerticalAlignment="Center"/>
+                                    <TextBlock Text="{Binding DueDate, StringFormat='dd.MM.yyyy'}" Grid.Column="3" VerticalAlignment="Center"/>
                                 </Grid>
                             </DataTemplate>
                         </ListBox.ItemTemplate>

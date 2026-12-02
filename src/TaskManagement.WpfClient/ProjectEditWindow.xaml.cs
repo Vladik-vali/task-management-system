@@ -5,16 +5,15 @@ namespace TaskManagement.WpfClient;
 
 public partial class ProjectEditWindow : Window
 {
-    public string ProjectTitle { get; private set; }
-    public string ProjectDescription { get; private set; }
+    public string ProjectTitle { get; private set; } = string.Empty;
+    public string ProjectDescription { get; private set; } = string.Empty;
 
-    public ProjectEditWindow(ProjectDto existingProject = null)
+    public ProjectEditWindow(ProjectDto? existingProject = null)
     {
         InitializeComponent();
         
         if (existingProject != null)
         {
-            // Если передали проект, значит это редактирование
             TitleTextBox.Text = existingProject.Title;
             DescriptionTextBox.Text = existingProject.Description;
             this.Title = "Редактировать проект";

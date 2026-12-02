@@ -18,19 +18,36 @@ public partial class MainWindow : Window
         InitializeComponent();
     }
 
-    private void LoginButton_Click(object sender, RoutedEventArgs e)
+    private async void LoginButton_Click(object sender, RoutedEventArgs e)
     {
-        // Проверка на пустые поля
         if (string.IsNullOrWhiteSpace(LoginTextBox.Text) || string.IsNullOrWhiteSpace(PasswordBox.Password))
         {
             MessageBox.Show("Введите логин и пароль!", "Ошибка", MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }
 
-        // Открываем ОКНО ПРОЕКТОВ (а не задач!)
-        var projectsWindow = new ProjectsWindow();
-        projectsWindow.Show();
-        this.Close(); 
+        var apiClient = new ApiClient();
+        
+        try
+        {
+            // Отправляем запрос на сервер
+            bool isSuccess = await apiClient.LoginAsync(LoginTextBox.Text, PasswordBox.Password);
+
+            if (isSuccess)
+            {
+                var projectsWindow = new ProjectsWindow();
+                projectsWindow.Show();
+                this.Close();
+            }
+            else
+            {
+                MessageBox.Show("Неверный логин или пароль!", "Ошибка входа", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show($"Ошибка подключения к серверу: {ex.Message}", "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
     }
 
     private void CloseButton_Click(object sender, RoutedEventArgs e)

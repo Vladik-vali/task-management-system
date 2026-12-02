@@ -1,16 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using System.Windows;
+using System.Threading.Tasks;
 using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
-using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Shapes;
 
 namespace TaskManagement.WpfClient;
 
@@ -18,6 +11,7 @@ public partial class DashboardWindow : Window
 {
     private readonly ApiClient _apiClient;
     private readonly Guid _currentProjectId;
+    private List<TaskDto> _currentProjectTasks = new List<TaskDto>();
 
     public DashboardWindow(Guid projectId, string projectTitle)
     {
@@ -25,7 +19,6 @@ public partial class DashboardWindow : Window
         _apiClient = new ApiClient();
         _currentProjectId = projectId;
         
-        // Устанавливаем заголовок с названием проекта
         HeaderText.Text = $"Задачи проекта: {projectTitle}";
         
         Loaded += async (s, e) => await LoadTasksAsync();
@@ -35,13 +28,10 @@ public partial class DashboardWindow : Window
     {
         try
         {
-            // Получаем все задачи из API
             var allTasks = await _apiClient.GetTasksAsync();
+            _currentProjectTasks = allTasks.Where(t => t.ProjectId == _currentProjectId).ToList();
             
-            // Фильтруем задачи: показываем только те, что принадлежат текущему проекту
-            var filteredTasks = allTasks.Where(t => t.ProjectId == _currentProjectId).ToList();
-            
-            TasksListBox.ItemsSource = filteredTasks;
+            ApplyFilters();
         }
         catch (Exception ex)
         {
@@ -49,19 +39,44 @@ public partial class DashboardWindow : Window
         }
     }
 
+    // --- ЛОГИКА ПОИСКА И СТАТИСТИКИ ---
+    private void SearchTextBox_TextChanged(object sender, TextChangedEventArgs e)
+    {
+        ApplyFilters();
+    }
+
+    private void ApplyFilters()
+    {
+        var query = _currentProjectTasks.AsQueryable();
+
+        // Фильтр по поиску (если введен текст)
+        if (!string.IsNullOrWhiteSpace(SearchTextBox.Text))
+        {
+            query = query.Where(t => t.Title.Contains(SearchTextBox.Text, StringComparison.OrdinalIgnoreCase));
+        }
+
+        var result = query.ToList();
+        TasksListBox.ItemsSource = result;
+
+        // Обновляем статистику
+        int total = result.Count;
+        int done = result.Count(t => t.Status == "Done");
+        int inProgress = result.Count(t => t.Status == "InProgress");
+        
+        ProjectStatsText.Text = $"Показано задач: {total} | Выполнено: {done} | В работе: {inProgress}";
+    }
+
     private async void AddTask_Click(object sender, RoutedEventArgs e)
     {
         var addWindow = new AddTaskWindow();
         addWindow.Owner = this;
-        
-        // Передаем ID проекта в окно добавления, чтобы не спрашивать его
         addWindow.SetProjectId(_currentProjectId);
 
         if (addWindow.ShowDialog() == true)
         {
             try
             {
-                await _apiClient.CreateTaskAsync(addWindow.TaskTitle, addWindow.TaskDescription, addWindow.TaskPriority, _currentProjectId.ToString());
+                await _apiClient.CreateTaskAsync(addWindow.TaskTitle, addWindow.TaskDescription, addWindow.TaskPriority, _currentProjectId.ToString(), addWindow.TaskDueDate);
                 await LoadTasksAsync(); 
             }
             catch (Exception ex)
@@ -127,7 +142,6 @@ public partial class DashboardWindow : Window
 
     private void BackToProjects_Click(object sender, RoutedEventArgs e)
     {
-        // Возвращаемся к списку проектов
         var projectsWindow = new ProjectsWindow();
         projectsWindow.Show();
         this.Close();

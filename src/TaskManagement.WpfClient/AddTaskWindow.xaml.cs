@@ -10,13 +10,13 @@ public partial class AddTaskWindow : Window
     public string TaskDescription { get; private set; } = string.Empty;
     public string TaskPriority { get; private set; } = "Medium";
     public Guid SelectedProjectId { get; private set; }
+    public DateTime? TaskDueDate { get; private set; }
 
     public AddTaskWindow()
     {
         InitializeComponent();
     }
 
-    // Метод для установки ID проекта извне
     public void SetProjectId(Guid projectId)
     {
         SelectedProjectId = projectId;
@@ -32,6 +32,11 @@ public partial class AddTaskWindow : Window
 
         TaskTitle = TitleTextBox.Text;
         TaskDescription = DescriptionTextBox.Text;
+        
+        if (DueDatePicker.SelectedDate.HasValue)
+        {
+            TaskDueDate = DueDatePicker.SelectedDate.Value;
+        }
         
         if (PriorityComboBox.SelectedItem is ComboBoxItem selectedItem)
         {

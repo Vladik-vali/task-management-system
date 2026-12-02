@@ -28,6 +28,8 @@
 
                 <Button Content="Войти" Height="40" Margin="0,30,0,0" Background="#0078D7" Foreground="White" FontWeight="Bold" BorderThickness="0" Click="LoginButton_Click"/>
                 <Button Content="Выход" Height="30" Margin="0,10,0,0" Background="Transparent" Foreground="#AAAAAA" BorderThickness="0" Click="CloseButton_Click"/>
+
+		<TextBlock Text="Демо-доступ: admin / 12345" Foreground="#666666" FontSize="12" Margin="0,20,0,0" HorizontalAlignment="Center"/>
             </StackPanel>
 
             <Button Content="✕" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,10,10,0" Background="Transparent" Foreground="#AAAAAA" BorderThickness="0" Click="CloseButton_Click"/>
