@@ -41,6 +41,9 @@ namespace TaskManagement.Api.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("Title")
+                        .IsUnique();
+
                     b.ToTable("Projects");
                 });
 
