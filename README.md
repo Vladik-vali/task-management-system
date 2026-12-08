@@ -6,6 +6,7 @@
 
 * .NET SDK 9
 * Git
+* PostgreSQL (и pgAdmin 4)
 
 Проверка версии .NET:
 
@@ -24,6 +25,7 @@ cd task-management-system
 
 ```bash
 dotnet restore
+dotnet ef database update --project src/TaskManagement.Api
 ```
 
 ## Сборка
@@ -40,12 +42,20 @@ dotnet test
 
 ## Запуск
 
+Для запуска всего сразу (Служба БД + Сервер + Клиент) используйте файл start-all.bat
+
+**Или запустите по очереди вручную в двух окнах терминала:**
 ```bash
 dotnet run --project src/TaskManagement.Api
+dotnet run --project src/TaskManagement.WpfClient
 ```
+При первом запуске сервер автоматически создаст базу данных taskmanagement_db и все необходимые таблицы с помощью Entity Framework
 
-После запуска API становится доступно по адресу, указанному приложением в консоли.
-
+После первого запуска сервера, откройте Query Tool в pgAdmin (в базе taskmanagement_db) и выполните SQL-запрос:
+```bash
+INSERT INTO public."Users" ("Id", "Name", "Email", "Password")
+VALUES ('00000000-0000-0000-0000-000000000001', 'admin', 'admin@mail.com', '12345');
+```
 ## Структура репозитория
 
 ```
@@ -53,6 +63,14 @@ task-management-system/
 ├── docs/               # проектная документация
 │   └── decisions/      # журнал архитектурных решений (ADR)
 ├── img/                # схемы и скриншоты
+├── src/                # исходный код
+│   ├── TaskManagement.Api           # Сервер (API)
+│   ├── TaskManagement.Contracts     # Общие модели и DTO
+│   ├── TaskManagement.Tasks         # Логика задач
+│   ├── TaskManagement.Users         # Логика пользователей
+│   └── TaskManagement.WpfClient     # Клиент (WPF)
+├── tests/              # тесты (xUnit)
+├── start-all.bat       # скрипт для быстрого запуска
 ├── README.md           # этот файл
 ├── Etap_1_task-management-system.md   # отчёт по этапу 1
 └── Etap_2_task-management-system.md   # отчёт по этапу 2
