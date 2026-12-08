@@ -31,6 +31,9 @@
                 <Button Content="+ Добавить проект" Width="160" Height="35" Background="#0078D7" Foreground="White" BorderThickness="0" Click="AddProject_Click"/>
                 <Button Content="Редактировать" Width="160" Height="35" Margin="10,0,0,0" Background="#333333" Foreground="White" BorderThickness="0" Click="EditProject_Click"/>
                 <Button Content="Удалить" Width="160" Height="35" Margin="10,0,0,0" Background="#D13438" Foreground="White" BorderThickness="0" Click="DeleteProject_Click"/>
+                
+                <!-- Поле поиска по проектам -->
+                <TextBox x:Name="ProjectSearchTextBox" Width="250" Height="35" Margin="20,0,0,0" Background="#333333" Foreground="White" BorderBrush="#555555" TextChanged="ProjectSearchTextBox_TextChanged" ToolTip="Поиск по названию проекта..."/>
             </StackPanel>
 
             <!-- Список проектов -->

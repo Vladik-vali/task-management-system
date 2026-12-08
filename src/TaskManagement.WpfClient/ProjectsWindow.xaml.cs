@@ -1,18 +1,21 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Windows;
 using System.Threading.Tasks;
+using System.Windows.Controls;
 
 namespace TaskManagement.WpfClient;
 
 public partial class ProjectsWindow : Window
 {
     private readonly ApiClient _apiClient;
+    private List<ProjectDto> _allProjects = new List<ProjectDto>();
 
     public ProjectsWindow()
     {
         InitializeComponent();
         _apiClient = new ApiClient();
-        // При запуске окна загружаем список проектов
         Loaded += async (s, e) => await LoadProjectsAsync();
     }
 
@@ -20,8 +23,9 @@ public partial class ProjectsWindow : Window
     {
         try
         {
-            var projects = await _apiClient.GetProjectsAsync();
-            ProjectsListBox.ItemsSource = projects;
+            // Сохраняем все проекты в список
+            _allProjects = await _apiClient.GetProjectsAsync();
+            ApplyProjectFilter(); // Применяем фильтр
         }
         catch (Exception ex)
         {
@@ -29,9 +33,27 @@ public partial class ProjectsWindow : Window
         }
     }
 
+    private void ApplyProjectFilter()
+    {
+        if (ProjectSearchTextBox == null || _allProjects == null) return;
+
+        var query = _allProjects.AsQueryable();
+
+        if (!string.IsNullOrWhiteSpace(ProjectSearchTextBox.Text))
+        {
+            query = query.Where(p => p.Title.Contains(ProjectSearchTextBox.Text, StringComparison.OrdinalIgnoreCase));
+        }
+
+        ProjectsListBox.ItemsSource = query.ToList();
+    }
+
+    private void ProjectSearchTextBox_TextChanged(object sender, TextChangedEventArgs e)
+    {
+        ApplyProjectFilter();
+    }
+
     private async void AddProject_Click(object sender, RoutedEventArgs e)
     {
-        // Открываем окно создания проекта
         var editWindow = new ProjectEditWindow();
         editWindow.Owner = this;
 
@@ -40,7 +62,7 @@ public partial class ProjectsWindow : Window
             try
             {
                 await _apiClient.CreateProjectAsync(editWindow.ProjectTitle, editWindow.ProjectDescription);
-                await LoadProjectsAsync(); // Обновляем список
+                await LoadProjectsAsync();
             }
             catch (Exception ex)
             {
@@ -51,10 +73,8 @@ public partial class ProjectsWindow : Window
 
     private async void EditProject_Click(object sender, RoutedEventArgs e)
     {
-        // Проверяем, выбран ли проект
         if (ProjectsListBox.SelectedItem is ProjectDto selectedProject)
         {
-            // Открываем окно редактирования, передавая текущие данные
             var editWindow = new ProjectEditWindow(selectedProject);
             editWindow.Owner = this;
 
@@ -63,7 +83,7 @@ public partial class ProjectsWindow : Window
                 try
                 {
                     await _apiClient.UpdateProjectAsync(selectedProject.Id, editWindow.ProjectTitle, editWindow.ProjectDescription);
-                    await LoadProjectsAsync(); // Обновляем список
+                    await LoadProjectsAsync();
                 }
                 catch (Exception ex)
                 {
@@ -73,7 +93,7 @@ public partial class ProjectsWindow : Window
         }
         else
         {
-            MessageBox.Show("Пожалуйста, выберите проект для редактирования.", "Внимание", MessageBoxButton.OK, MessageBoxImage.Information);
+            MessageBox.Show("Выберите проект для редактирования.", "Внимание", MessageBoxButton.OK, MessageBoxImage.Information);
         }
     }
 
@@ -81,7 +101,7 @@ public partial class ProjectsWindow : Window
     {
         if (ProjectsListBox.SelectedItem is ProjectDto selectedProject)
         {
-            var result = MessageBox.Show($"Вы уверены, что хотите удалить проект \"{selectedProject.Title}\"?\nВсе задачи внутри него также будут удалены.", 
+            var result = MessageBox.Show($"Вы уверены, что хотите удалить проект \"{selectedProject.Title}\"?", 
                                          "Подтверждение удаления", 
                                          MessageBoxButton.YesNo, 
                                          MessageBoxImage.Warning);
@@ -91,7 +111,7 @@ public partial class ProjectsWindow : Window
                 try
                 {
                     await _apiClient.DeleteProjectAsync(selectedProject.Id);
-                    await LoadProjectsAsync(); // Обновляем список
+                    await LoadProjectsAsync();
                 }
                 catch (Exception ex)
                 {
@@ -101,18 +121,17 @@ public partial class ProjectsWindow : Window
         }
         else
         {
-            MessageBox.Show("Пожалуйста, выберите проект для удаления.", "Внимание", MessageBoxButton.OK, MessageBoxImage.Information);
+            MessageBox.Show("Выберите проект для удаления.", "Внимание", MessageBoxButton.OK, MessageBoxImage.Information);
         }
     }
 
     private void ProjectsListBox_MouseDoubleClick(object sender, System.Windows.Input.MouseButtonEventArgs e)
     {
-        // При двойном клике на проект открываем окно задач
         if (ProjectsListBox.SelectedItem is ProjectDto selectedProject)
         {
             var dashboard = new DashboardWindow(selectedProject.Id, selectedProject.Title);
             dashboard.Show();
-            this.Close(); // Закрываем текущее окно проектов
+            this.Close(); 
         }
     }
 }

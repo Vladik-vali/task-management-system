@@ -39,20 +39,53 @@ public partial class DashboardWindow : Window
         }
     }
 
-    // --- ЛОГИКА ПОИСКА И СТАТИСТИКИ ---
     private void SearchTextBox_TextChanged(object sender, TextChangedEventArgs e)
     {
         ApplyFilters();
     }
 
+    private void StatusFilterComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        ApplyFilters();
+    }
+
+    private void TasksListBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (TasksListBox.SelectedItem is TaskDto selectedTask)
+        {
+            TaskDescriptionText.Text = string.IsNullOrWhiteSpace(selectedTask.Description) 
+                ? "Описание отсутствует" 
+                : selectedTask.Description;
+        }
+        else
+        {
+            TaskDescriptionText.Text = "Выберите задачу, чтобы увидеть описание...";
+        }
+    }
+
     private void ApplyFilters()
     {
+        // Защита от вызова до инициализации элементов
+        if (_currentProjectTasks == null || SearchTextBox == null || StatusFilterComboBox == null) 
+            return;
+
         var query = _currentProjectTasks.AsQueryable();
 
-        // Фильтр по поиску (если введен текст)
+        // 1. Фильтр по поиску (по названию)
         if (!string.IsNullOrWhiteSpace(SearchTextBox.Text))
         {
             query = query.Where(t => t.Title.Contains(SearchTextBox.Text, StringComparison.OrdinalIgnoreCase));
+        }
+
+        // 2. Фильтр по статусу (из ComboBox)
+        if (StatusFilterComboBox.SelectedItem is ComboBoxItem selectedStatusItem)
+        {
+            string statusText = selectedStatusItem.Content.ToString() ?? "Все статусы";
+            
+            if (statusText != "Все статусы")
+            {
+                query = query.Where(t => t.Status == statusText);
+            }
         }
 
         var result = query.ToList();
