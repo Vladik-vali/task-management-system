@@ -23,18 +23,39 @@ public class TaskServiceTests
     }
 
     [Fact]
+    public async Task CreateTask_ValidData_ShouldReturnTrue()
+    {
+        // Act
+        var result = await _taskService.CreateTaskAsync("Valid Title", Guid.NewGuid(), CancellationToken.None);
+
+        // Assert
+        Assert.True(result);
+    }
+
+    [Fact]
+    public async Task CreateTask_EmptyTitle_ShouldReturnFalse()
+    {
+        // Act
+        var result = await _taskService.CreateTaskAsync("", Guid.NewGuid(), CancellationToken.None);
+
+        // Assert
+        Assert.False(result);
+    }
+
+    [Fact]
     public async Task CreateTask_EmptyProjectId_ShouldReturnFalse()
     {
         // Act
         var result = await _taskService.CreateTaskAsync("Valid Title", Guid.Empty, CancellationToken.None);
 
         // Assert
-        Assert.False(result); 
+        Assert.False(result); // Этот тест мы добавляли на этапе 4
     }
 
     [Fact]
     public async Task AssignUser_NullRequest_ShouldReturnError()
     {
+        // Act
         var result = await _taskService.AssignUserAsync(null!, CancellationToken.None);
 
         // Assert
