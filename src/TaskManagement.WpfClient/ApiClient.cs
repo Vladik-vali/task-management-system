@@ -10,6 +10,9 @@ public class ApiClient
 {
     private readonly HttpClient _http;
 
+    public static string CurrentUserRole { get; set; } = "User";
+    public static string CurrentUserName { get; set; } = "Гость";
+
     public ApiClient()
     {
         var handler = new HttpClientHandler
@@ -19,7 +22,7 @@ public class ApiClient
             AllowAutoRedirect = true
         };
         _http = new HttpClient(handler);
-        _http.BaseAddress = new Uri("http://127.0.0.1:5191/api/"); 
+        _http.BaseAddress = new Uri("http://127.0.0.1:5191/api/");
     }
 
     public async Task<List<TaskDto>> GetTasksAsync()
@@ -82,7 +85,7 @@ public class ApiClient
         };
 
         var response = await _http.PostAsJsonAsync("projects", newProject);
-        
+
         if (!response.IsSuccessStatusCode)
         {
             throw new Exception("Проект с таким названием уже существует.");
@@ -104,6 +107,47 @@ public class ApiClient
     public async Task<bool> LoginAsync(string username, string password)
     {
         var response = await _http.PostAsJsonAsync("auth/login", new { Username = username, Password = password });
-        return response.IsSuccessStatusCode;
+
+        if (response.IsSuccessStatusCode)
+        {
+            var result = await response.Content.ReadFromJsonAsync<LoginResponse>();
+            if (result != null)
+            {
+                CurrentUserRole = result.Role;
+                CurrentUserName = result.Username;
+            }
+            return true;
+        }
+        return false;
+    }
+
+    public async Task<List<UserDto>> GetUsersAsync()
+    {
+        var response = await _http.GetAsync("users");
+        response.EnsureSuccessStatusCode();
+        var users = await response.Content.ReadFromJsonAsync<List<UserDto>>();
+        return users ?? new List<UserDto>();
+    }
+
+    public async Task CreateUserAsync(string name, string email, string password)
+    {
+        var response = await _http.PostAsJsonAsync("users", new { Name = name, Email = email, Password = password });
+        if (!response.IsSuccessStatusCode)
+        {
+            throw new Exception("Ошибка создания пользователя (возможно, логин занят)");
+        }
+    }
+
+    public async Task DeleteUserAsync(Guid id)
+    {
+        var response = await _http.DeleteAsync($"users/{id}");
+        response.EnsureSuccessStatusCode();
+    }
+
+    // Класс для чтения ответа от сервера
+    public class LoginResponse
+    {
+        public string Username { get; set; } = string.Empty;
+        public string Role { get; set; } = string.Empty;
     }
 }

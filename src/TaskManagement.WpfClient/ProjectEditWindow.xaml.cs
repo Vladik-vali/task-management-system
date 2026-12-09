@@ -11,7 +11,7 @@ public partial class ProjectEditWindow : Window
     public ProjectEditWindow(ProjectDto? existingProject = null)
     {
         InitializeComponent();
-        
+
         if (existingProject != null)
         {
             TitleTextBox.Text = existingProject.Title;

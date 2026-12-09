@@ -11,11 +11,25 @@
 
         <!-- Боковое меню -->
         <Border Grid.Column="0" Background="#252526">
-            <StackPanel>
-                <TextBlock Text="Меню" Foreground="#AAAAAA" Margin="20,20,0,10" FontWeight="Bold"/>
-                <Button Content="Задачи" Background="#3A3A3A" Foreground="White" HorizontalAlignment="Stretch" Height="40" Margin="10,0" BorderThickness="0" FontSize="16"/>
-                <Button Content="Назад к проектам" Background="Transparent" Foreground="#AAAAAA" HorizontalAlignment="Stretch" Height="40" Margin="10,0" BorderThickness="0" FontSize="14" Click="BackToProjects_Click"/>
-            </StackPanel>
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <!-- Верхняя часть меню -->
+                <StackPanel Grid.Row="0">
+                    <TextBlock Text="Меню" Foreground="#AAAAAA" Margin="20,20,0,10" FontWeight="Bold"/>
+                    <Button Content="Задачи" Background="#3A3A3A" Foreground="White" HorizontalAlignment="Stretch" Height="40" Margin="10,0" BorderThickness="0" FontSize="16"/>
+                    <Button Content="Назад к проектам" Background="Transparent" Foreground="#AAAAAA" HorizontalAlignment="Stretch" Height="40" Margin="10,0" BorderThickness="0" FontSize="14" Click="BackToProjects_Click"/>
+                </StackPanel>
+
+                <!-- Нижняя часть меню (Обновить и Выйти) -->
+                <StackPanel Grid.Row="1" Margin="10,0,10,20">
+                    <Button Content="Обновить" Height="35" Margin="0,0,0,10" Background="#333333" Foreground="White" BorderThickness="0" Click="Refresh_Click"/>
+                    <Button Content="Выйти" Height="35" Background="#D13438" Foreground="White" BorderThickness="0" Click="Logout_Click"/>
+                </StackPanel>
+            </Grid>
         </Border>
 
         <!-- Основная часть -->
@@ -45,9 +59,10 @@
 
                     <!-- Панель инструментов -->
                     <StackPanel Orientation="Horizontal" Grid.Row="0" Grid.ColumnSpan="2" Margin="0,0,0,15">
-                        <Button Content="+ Добавить задачу" Width="160" Height="35" Background="#0078D7" Foreground="White" BorderThickness="0" Click="AddTask_Click"/>
-                        <Button Content="Редактировать" Width="160" Height="35" Margin="10,0,0,0" Background="#333333" Foreground="White" BorderThickness="0" Click="EditTask_Click"/>
-                        <Button Content="Удалить" Width="160" Height="35" Margin="10,0,0,0" Background="#D13438" Foreground="White" BorderThickness="0" Click="DeleteTask_Click"/>
+                        <!-- ДОБАВЛЕНЫ x:Name ДЛЯ КНОПОК -->
+                        <Button x:Name="BtnAddTask" Content="+ Добавить задачу" Width="160" Height="35" Background="#0078D7" Foreground="White" BorderThickness="0" Click="AddTask_Click"/>
+                        <Button x:Name="BtnEditTask" Content="Редактировать" Width="160" Height="35" Margin="10,0,0,0" Background="#333333" Foreground="White" BorderThickness="0" Click="EditTask_Click"/>
+                        <Button x:Name="BtnDeleteTask" Content="Удалить" Width="160" Height="35" Margin="10,0,0,0" Background="#D13438" Foreground="White" BorderThickness="0" Click="DeleteTask_Click"/>
                         
                         <!-- Фильтр по статусу -->
                         <ComboBox x:Name="StatusFilterComboBox" Width="140" Height="35" Margin="20,0,0,0" Background="#333333" Foreground="Black" SelectionChanged="StatusFilterComboBox_SelectionChanged">

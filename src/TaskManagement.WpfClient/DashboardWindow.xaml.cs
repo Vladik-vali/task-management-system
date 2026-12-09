@@ -18,9 +18,16 @@ public partial class DashboardWindow : Window
         InitializeComponent();
         _apiClient = new ApiClient();
         _currentProjectId = projectId;
-        
+
         HeaderText.Text = $"Задачи проекта: {projectTitle}";
-        
+
+        if (ApiClient.CurrentUserRole != "Admin")
+        {
+            BtnAddTask.Visibility = Visibility.Collapsed;
+            BtnEditTask.Visibility = Visibility.Collapsed;
+            BtnDeleteTask.Visibility = Visibility.Collapsed;
+        }
+
         Loaded += async (s, e) => await LoadTasksAsync();
     }
 
@@ -30,7 +37,6 @@ public partial class DashboardWindow : Window
         {
             var allTasks = await _apiClient.GetTasksAsync();
             _currentProjectTasks = allTasks.Where(t => t.ProjectId == _currentProjectId).ToList();
-            
             ApplyFilters();
         }
         catch (Exception ex)
@@ -39,22 +45,15 @@ public partial class DashboardWindow : Window
         }
     }
 
-    private void SearchTextBox_TextChanged(object sender, TextChangedEventArgs e)
-    {
-        ApplyFilters();
-    }
-
-    private void StatusFilterComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
-    {
-        ApplyFilters();
-    }
+    private void SearchTextBox_TextChanged(object sender, TextChangedEventArgs e) => ApplyFilters();
+    private void StatusFilterComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e) => ApplyFilters();
 
     private void TasksListBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
         if (TasksListBox.SelectedItem is TaskDto selectedTask)
         {
-            TaskDescriptionText.Text = string.IsNullOrWhiteSpace(selectedTask.Description) 
-                ? "Описание отсутствует" 
+            TaskDescriptionText.Text = string.IsNullOrWhiteSpace(selectedTask.Description)
+                ? "Описание отсутствует"
                 : selectedTask.Description;
         }
         else
@@ -65,23 +64,18 @@ public partial class DashboardWindow : Window
 
     private void ApplyFilters()
     {
-        // Защита от вызова до инициализации элементов
-        if (_currentProjectTasks == null || SearchTextBox == null || StatusFilterComboBox == null) 
-            return;
+        if (_currentProjectTasks == null || SearchTextBox == null || StatusFilterComboBox == null) return;
 
         var query = _currentProjectTasks.AsQueryable();
 
-        // 1. Фильтр по поиску (по названию)
         if (!string.IsNullOrWhiteSpace(SearchTextBox.Text))
         {
             query = query.Where(t => t.Title.Contains(SearchTextBox.Text, StringComparison.OrdinalIgnoreCase));
         }
 
-        // 2. Фильтр по статусу (из ComboBox)
         if (StatusFilterComboBox.SelectedItem is ComboBoxItem selectedStatusItem)
         {
             string statusText = selectedStatusItem.Content.ToString() ?? "Все статусы";
-            
             if (statusText != "Все статусы")
             {
                 query = query.Where(t => t.Status == statusText);
@@ -91,11 +85,10 @@ public partial class DashboardWindow : Window
         var result = query.ToList();
         TasksListBox.ItemsSource = result;
 
-        // Обновляем статистику
         int total = result.Count;
         int done = result.Count(t => t.Status == "Done");
         int inProgress = result.Count(t => t.Status == "InProgress");
-        
+
         ProjectStatsText.Text = $"Показано задач: {total} | Выполнено: {done} | В работе: {inProgress}";
     }
 
@@ -110,7 +103,7 @@ public partial class DashboardWindow : Window
             try
             {
                 await _apiClient.CreateTaskAsync(addWindow.TaskTitle, addWindow.TaskDescription, addWindow.TaskPriority, _currentProjectId.ToString(), addWindow.TaskDueDate);
-                await LoadTasksAsync(); 
+                await LoadTasksAsync();
             }
             catch (Exception ex)
             {
@@ -149,9 +142,9 @@ public partial class DashboardWindow : Window
     {
         if (TasksListBox.SelectedItem is TaskDto selectedTask)
         {
-            var result = MessageBox.Show($"Вы уверены, что хотите удалить задачу \"{selectedTask.Title}\"?", 
-                                         "Подтверждение удаления", 
-                                         MessageBoxButton.YesNo, 
+            var result = MessageBox.Show($"Вы уверены, что хотите удалить задачу \"{selectedTask.Title}\"?",
+                                         "Подтверждение удаления",
+                                         MessageBoxButton.YesNo,
                                          MessageBoxImage.Warning);
 
             if (result == MessageBoxResult.Yes)
@@ -159,7 +152,7 @@ public partial class DashboardWindow : Window
                 try
                 {
                     await _apiClient.DeleteTaskAsync(selectedTask.Id);
-                    await LoadTasksAsync(); 
+                    await LoadTasksAsync();
                 }
                 catch (Exception ex)
                 {
@@ -177,6 +170,18 @@ public partial class DashboardWindow : Window
     {
         var projectsWindow = new ProjectsWindow();
         projectsWindow.Show();
+        this.Close();
+    }
+
+    private async void Refresh_Click(object sender, RoutedEventArgs e)
+    {
+        await LoadTasksAsync();
+    }
+
+    private void Logout_Click(object sender, RoutedEventArgs e)
+    {
+        var loginWindow = new MainWindow();
+        loginWindow.Show();
         this.Close();
     }
 }

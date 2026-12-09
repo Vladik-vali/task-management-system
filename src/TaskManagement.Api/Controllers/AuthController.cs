@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using TaskManagement.Api.Data;
 using System.Threading.Tasks;
+using BCrypt.Net; 
 
 namespace TaskManagement.Api.Controllers;
 
@@ -24,16 +25,15 @@ public class AuthController : ControllerBase
             return BadRequest(new { message = "Логин и пароль обязательны" });
         }
 
-        // Ищем пользователя в базе
         var user = await _context.Users.FirstOrDefaultAsync(u => u.Name == request.Username);
 
-        // В реальном проекте пароли нужно хэшировать, но для курсового сравним напрямую
-        if (user == null || user.Password != request.Password)
+        // Проверка пароля с помощью BCrypt.Verify
+        if (user == null || !BCrypt.Net.BCrypt.Verify(request.Password, user.Password))
         {
             return Unauthorized(new { message = "Неверный логин или пароль" });
         }
 
-        return Ok(new { message = "Успешный вход", userId = user.Id, username = user.Name });
+        return Ok(new { message = "Успешный вход", userId = user.Id, username = user.Name, role = user.Role });
     }
 }
 

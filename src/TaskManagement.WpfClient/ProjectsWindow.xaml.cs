@@ -16,6 +16,16 @@ public partial class ProjectsWindow : Window
     {
         InitializeComponent();
         _apiClient = new ApiClient();
+
+        // ПРОВЕРКА РОЛИ: Скрываем кнопки управления для обычных пользователей
+        if (ApiClient.CurrentUserRole != "Admin")
+        {
+            BtnAddProject.Visibility = Visibility.Collapsed;
+            BtnEditProject.Visibility = Visibility.Collapsed;
+            BtnDeleteProject.Visibility = Visibility.Collapsed;
+            BtnManageUsers.Visibility = Visibility.Collapsed;
+        }
+
         Loaded += async (s, e) => await LoadProjectsAsync();
     }
 
@@ -23,9 +33,8 @@ public partial class ProjectsWindow : Window
     {
         try
         {
-            // Сохраняем все проекты в список
             _allProjects = await _apiClient.GetProjectsAsync();
-            ApplyProjectFilter(); // Применяем фильтр
+            ApplyProjectFilter();
         }
         catch (Exception ex)
         {
@@ -101,11 +110,11 @@ public partial class ProjectsWindow : Window
     {
         if (ProjectsListBox.SelectedItem is ProjectDto selectedProject)
         {
-            var result = MessageBox.Show($"Вы уверены, что хотите удалить проект \"{selectedProject.Title}\"?", 
-                                         "Подтверждение удаления", 
-                                         MessageBoxButton.YesNo, 
+            var result = MessageBox.Show($"Вы уверены, что хотите удалить проект \"{selectedProject.Title}\"?",
+                                         "Подтверждение удаления",
+                                         MessageBoxButton.YesNo,
                                          MessageBoxImage.Warning);
-            
+
             if (result == MessageBoxResult.Yes)
             {
                 try
@@ -131,7 +140,26 @@ public partial class ProjectsWindow : Window
         {
             var dashboard = new DashboardWindow(selectedProject.Id, selectedProject.Title);
             dashboard.Show();
-            this.Close(); 
+            this.Close();
         }
+    }
+
+    private async void Refresh_Click(object sender, RoutedEventArgs e)
+    {
+        await LoadProjectsAsync();
+    }
+
+    private void Logout_Click(object sender, RoutedEventArgs e)
+    {
+        var loginWindow = new MainWindow();
+        loginWindow.Show();
+        this.Close();
+    }
+
+    private void ManageUsers_Click(object sender, RoutedEventArgs e)
+    {
+        var usersWindow = new UsersWindow();
+        usersWindow.Owner = this;
+        usersWindow.ShowDialog();
     }
 }
