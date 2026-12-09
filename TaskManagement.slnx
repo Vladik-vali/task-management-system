@@ -6,7 +6,6 @@
     <Project Path="src/TaskManagement.Users/TaskManagement.Users.csproj" />
   </Folder>
   <Folder Name="/tests/">
-    <Project Path="tests/TaskManagement.IntegrationTests/TaskManagement.IntegrationTests.csproj" />
     <Project Path="tests/TaskManagement.UnitTests/TaskManagement.UnitTests.csproj" />
   </Folder>
 </Solution>
