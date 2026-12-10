@@ -27,8 +27,8 @@ services:
       db:
         condition: service_healthy
     environment:
-      # Переопределяем строку подключения для работы внутри Docker-сети
       - ConnectionStrings__DefaultConnection=Host=db;Port=5432;Database=${POSTGRES_DB};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}
+      - ADMIN_PASSWORD=admin123
 
 volumes:
   pgdata:

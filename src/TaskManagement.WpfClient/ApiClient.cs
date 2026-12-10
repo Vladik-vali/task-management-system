@@ -20,7 +20,6 @@ public class ApiClient
     {
         var handler = new HttpClientHandler
         {
-            ServerCertificateCustomValidationCallback = (sender, cert, chain, sslPolicyErrors) => true,
             UseProxy = false,
             AllowAutoRedirect = true
         };

@@ -44,19 +44,21 @@ using (var scope = app.Services.CreateScope())
     {
         dbContext.Database.Migrate();
 
-        if (!dbContext.Users.Any(u => u.Name == "admin"))
+        var adminPassword = builder.Configuration["ADMIN_PASSWORD"];
+
+        if (!string.IsNullOrEmpty(adminPassword) && !dbContext.Users.Any(u => u.Name == "admin"))
         {
             var admin = new User
             {
                 Id = Guid.NewGuid(),
                 Name = "admin",
                 Email = "admin@mail.com",
-                Password = BCrypt.Net.BCrypt.HashPassword("12345"),
+                Password = BCrypt.Net.BCrypt.HashPassword(adminPassword),
                 Role = "Admin"
             };
             dbContext.Users.Add(admin);
             dbContext.SaveChanges();
-            Console.WriteLine("Администратор 'admin' успешно создан.");
+            Console.WriteLine("Администратор 'admin' успешно создан (пароль взят из конфигурации).");
         }
     }
     catch (Exception ex)
