@@ -5,9 +5,11 @@ using TaskManagement.Contracts.Entities;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Authorization;
 
 namespace TaskManagement.Api.Controllers;
 
+[Authorize]
 [ApiController]
 [Route("api/[controller]")]
 public class ProjectsController : ControllerBase
@@ -27,6 +29,7 @@ public class ProjectsController : ControllerBase
     }
 
     // POST: api/projects
+    [Authorize(Roles = "Admin")]
     [HttpPost]
     public async Task<ActionResult<Project>> CreateProject(Project project)
     {

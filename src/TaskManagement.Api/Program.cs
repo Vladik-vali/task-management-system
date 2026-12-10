@@ -1,7 +1,10 @@
 using Microsoft.EntityFrameworkCore;
 using TaskManagement.Api.Data;
 using TaskManagement.Contracts.Entities;
-using BCrypt.Net; // <--- ВОТ ЭТА СТРОЧКА НУЖНА
+using BCrypt.Net;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens;
+using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -11,20 +14,38 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 builder.Services.AddControllers();
 builder.Services.AddOpenApi();
 
+var jwtKey = "SUPER_SECRET_KEY_FOR_TASK_MANAGEMENT_SYSTEM_1234567890"; // Секретный ключ
+var jwtIssuer = "TaskManagementApi";
+var jwtAudience = "TaskManagementClient";
+
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =>
+    {
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidateAudience = true,
+            ValidateLifetime = true,
+            ValidateIssuerSigningKey = true,
+            ValidIssuer = jwtIssuer,
+            ValidAudience = jwtAudience,
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey))
+        };
+    });
+
+builder.Services.AddAuthorization();
+
 var app = builder.Build();
 
-// Автоматическое создание БД и админа
 using (var scope = app.Services.CreateScope())
 {
     var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
     try
     {
-        dbContext.Database.Migrate(); // Создаем БД и таблицы
+        dbContext.Database.Migrate();
 
-        // Проверяем, есть ли пользователь admin
         if (!dbContext.Users.Any(u => u.Name == "admin"))
         {
-            // Если нет — создаем с правильным хешем для пароля 12345
             var admin = new User
             {
                 Id = Guid.NewGuid(),
@@ -35,11 +56,7 @@ using (var scope = app.Services.CreateScope())
             };
             dbContext.Users.Add(admin);
             dbContext.SaveChanges();
-            Console.WriteLine("Администратор 'admin' успешно создан (пароль: 12345).");
-        }
-        else
-        {
-            Console.WriteLine("Пользователь 'admin' уже существует в базе.");
+            Console.WriteLine("Администратор 'admin' успешно создан.");
         }
     }
     catch (Exception ex)
@@ -54,6 +71,8 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+app.UseAuthentication(); // Проверка токена
+app.UseAuthorization();  // Проверка прав
 app.MapControllers();
 
 app.Run();

@@ -3,6 +3,7 @@ using System;
 using System.Net.Http.Json;
 using System.Threading.Tasks;
 using System.Collections.Generic;
+using System.Net.Http.Headers; // Для AuthenticationHeaderValue
 
 namespace TaskManagement.WpfClient;
 
@@ -10,6 +11,8 @@ public class ApiClient
 {
     private readonly HttpClient _http;
 
+    // Статические поля для хранения данных пользователя
+    public static string CurrentUserToken { get; set; } = string.Empty;
     public static string CurrentUserRole { get; set; } = "User";
     public static string CurrentUserName { get; set; } = "Гость";
 
@@ -23,6 +26,13 @@ public class ApiClient
         };
         _http = new HttpClient(handler);
         _http.BaseAddress = new Uri("http://127.0.0.1:5191/api/");
+
+        // --- АВТОМАТИЧЕСКАЯ ПОДСТАНОВКА ТОКЕНА ---
+        // Если токен уже получен при входе, добавляем его в заголовок Authorization
+        if (!string.IsNullOrEmpty(CurrentUserToken))
+        {
+            _http.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", CurrentUserToken);
+        }
     }
 
     public async Task<List<TaskDto>> GetTasksAsync()
@@ -115,6 +125,7 @@ public class ApiClient
             {
                 CurrentUserRole = result.Role;
                 CurrentUserName = result.Username;
+                CurrentUserToken = result.Token;
             }
             return true;
         }
@@ -149,5 +160,6 @@ public class ApiClient
     {
         public string Username { get; set; } = string.Empty;
         public string Role { get; set; } = string.Empty;
+        public string Token { get; set; } = string.Empty;
     }
 }
