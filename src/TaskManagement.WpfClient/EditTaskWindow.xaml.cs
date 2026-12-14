@@ -1,7 +1,6 @@
 using System;
 using System.Windows;
 using System.Windows.Controls;
-using System.Linq;
 
 namespace TaskManagement.WpfClient;
 
@@ -9,9 +8,12 @@ public partial class EditTaskWindow : Window
 {
     public TaskDto UpdatedTask { get; private set; }
 
+    private readonly ApiClient _apiClient;
+
     public EditTaskWindow(TaskDto task)
     {
         InitializeComponent();
+        _apiClient = new ApiClient();
         UpdatedTask = task;
 
         // Заполняем поля текущими значениями
@@ -37,6 +39,35 @@ public partial class EditTaskWindow : Window
                 break;
             }
         }
+
+        // Загружаем список пользователей для выбора исполнителя
+        Loaded += async (s, e) => await LoadUsersAsync(task.AssigneeId);
+    }
+
+    private async System.Threading.Tasks.Task LoadUsersAsync(Guid? currentAssigneeId)
+    {
+        try
+        {
+            var users = await _apiClient.GetUsersAsync();
+            AssigneeComboBox.ItemsSource = users;
+
+            if (currentAssigneeId.HasValue)
+            {
+                // Находим текущего исполнителя в списке и выбираем его
+                foreach (UserDto user in users)
+                {
+                    if (user.Id == currentAssigneeId.Value)
+                    {
+                        AssigneeComboBox.SelectedItem = user;
+                        break;
+                    }
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show($"Ошибка загрузки пользователей: {ex.Message}");
+        }
     }
 
     private void SaveButton_Click(object sender, RoutedEventArgs e)
@@ -51,6 +82,16 @@ public partial class EditTaskWindow : Window
         UpdatedTask.Description = DescriptionTextBox.Text;
         UpdatedTask.Status = (StatusComboBox.SelectedItem as ComboBoxItem)?.Content.ToString() ?? "ToDo";
         UpdatedTask.Priority = (PriorityComboBox.SelectedItem as ComboBoxItem)?.Content.ToString() ?? "Medium";
+
+        // Сохраняем выбранного исполнителя
+        if (AssigneeComboBox.SelectedItem is UserDto selectedUser)
+        {
+            UpdatedTask.AssigneeId = selectedUser.Id;
+        }
+        else
+        {
+            UpdatedTask.AssigneeId = null;
+        }
 
         DialogResult = true;
     }

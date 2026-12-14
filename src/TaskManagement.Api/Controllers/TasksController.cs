@@ -23,9 +23,16 @@ public class TasksController : ControllerBase
     }
 
     [HttpGet]
-    public async Task<ActionResult<IEnumerable<TaskItem>>> GetTasks()
+    public async Task<ActionResult<IEnumerable<TaskItem>>> GetTasks([FromQuery] Guid? assigneeId = null)
     {
-        return await _context.Tasks.ToListAsync();
+        var query = _context.Tasks.AsQueryable();
+
+        if (assigneeId.HasValue)
+        {
+            query = query.Where(t => t.AssigneeId == assigneeId.Value);
+        }
+
+        return await query.ToListAsync();
     }
 
     [Authorize(Roles = "Admin")]
@@ -82,6 +89,13 @@ public class TasksController : ControllerBase
         if (task == null)
         {
             return NotFound();
+        }
+
+        // Проверка, что пользователь существует
+        var user = await _context.Users.FindAsync(request.UserId);
+        if (user == null)
+        {
+            return BadRequest(new { message = "Пользователь не найден" });
         }
 
         task.AssigneeId = request.UserId;

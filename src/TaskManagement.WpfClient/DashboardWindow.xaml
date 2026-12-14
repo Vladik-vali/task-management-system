@@ -9,6 +9,7 @@
             <ColumnDefinition Width="*" />
         </Grid.ColumnDefinitions>
 
+        <!-- Боковое меню -->
         <Border Grid.Column="0" Background="#252526">
             <Grid>
                 <Grid.RowDefinitions>
@@ -29,6 +30,7 @@
             </Grid>
         </Border>
 
+        <!-- Основная часть -->
         <Grid Grid.Column="1" Margin="20">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
@@ -52,11 +54,13 @@
                         <RowDefinition Height="*"/>
                     </Grid.RowDefinitions>
 
+                    <!-- Панель инструментов -->
                     <StackPanel Orientation="Horizontal" Grid.Row="0" Grid.ColumnSpan="2" Margin="0,0,0,15">
                         <Button x:Name="BtnAddTask" Content="+ Добавить задачу" Width="160" Height="35" Background="#0078D7" Foreground="White" BorderThickness="0" Click="AddTask_Click"/>
                         <Button x:Name="BtnEditTask" Content="Редактировать" Width="160" Height="35" Margin="10,0,0,0" Background="#333333" Foreground="White" BorderThickness="0" Click="EditTask_Click"/>
                         <Button x:Name="BtnDeleteTask" Content="Удалить" Width="160" Height="35" Margin="10,0,0,0" Background="#D13438" Foreground="White" BorderThickness="0" Click="DeleteTask_Click"/>
                         
+                        <!-- Фильтр по статусу -->
                         <ComboBox x:Name="StatusFilterComboBox" Width="140" Height="35" Margin="20,0,0,0" Background="#333333" Foreground="Black" SelectionChanged="StatusFilterComboBox_SelectionChanged">
                             <ComboBoxItem Content="Все статусы" IsSelected="True"/>
                             <ComboBoxItem Content="ToDo"/>
@@ -64,6 +68,12 @@
                             <ComboBoxItem Content="Done"/>
                         </ComboBox>
 
+                        <!-- Фильтр по исполнителю -->
+                        <ComboBox x:Name="AssigneeFilterComboBox" Width="150" Height="35" Margin="10,0,0,0" Background="#333333" Foreground="Black" SelectionChanged="AssigneeFilterComboBox_SelectionChanged">
+                            <ComboBoxItem Content="Все исполнители" IsSelected="True"/>
+                        </ComboBox>
+
+                        <!-- Поле поиска -->
                         <TextBox x:Name="SearchTextBox" Width="200" Height="35" Margin="10,0,0,0" Background="#333333" Foreground="White" BorderBrush="#555555" TextChanged="SearchTextBox_TextChanged" ToolTip="Поиск по названию..."/>
                     </StackPanel>
 
@@ -83,6 +93,7 @@
                         <TextBlock Text="Исполнитель" Foreground="#AAAAAA" FontWeight="Bold" Grid.Column="4" Padding="5"/>
                     </Grid>
 
+                    <!-- Список задач -->
                     <ListBox Grid.Row="2" Grid.Column="0" x:Name="TasksListBox" Background="Transparent" BorderThickness="0" SelectionChanged="TasksListBox_SelectionChanged">
                         <ListBox.ItemContainerStyle>
                             <Style TargetType="ListBoxItem">
@@ -122,6 +133,7 @@
                         </ListBox.ItemTemplate>
                     </ListBox>
 
+                    <!-- Карточка с описанием выбранной задачи -->
                     <Border Grid.Row="1" Grid.RowSpan="2" Grid.Column="1" Background="#1E1E1E" CornerRadius="8" Padding="15" Margin="15,0,0,0">
                         <StackPanel>
                             <TextBlock Text="Описание задачи" Foreground="#AAAAAA" FontWeight="Bold" Margin="0,0,0,10"/>

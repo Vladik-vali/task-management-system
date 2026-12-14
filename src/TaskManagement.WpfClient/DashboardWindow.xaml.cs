@@ -28,7 +28,29 @@ public partial class DashboardWindow : Window
             BtnDeleteTask.Visibility = Visibility.Collapsed;
         }
 
-        Loaded += async (s, e) => await LoadTasksAsync();
+        Loaded += async (s, e) =>
+        {
+            await LoadUsersForFilterAsync();
+            await LoadTasksAsync();
+        };
+    }
+
+    private async Task LoadUsersForFilterAsync()
+    {
+        try
+        {
+            var users = await _apiClient.GetUsersAsync();
+            AssigneeFilterComboBox.Items.Clear();
+            AssigneeFilterComboBox.Items.Add(new ComboBoxItem { Content = "Все исполнители", IsSelected = true });
+            foreach (var user in users)
+            {
+                AssigneeFilterComboBox.Items.Add(new ComboBoxItem { Content = user.Name, Tag = user.Id });
+            }
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show($"Ошибка загрузки исполнителей: {ex.Message}");
+        }
     }
 
     private async Task LoadTasksAsync()
@@ -37,6 +59,13 @@ public partial class DashboardWindow : Window
         {
             var allTasks = await _apiClient.GetTasksAsync();
             _currentProjectTasks = allTasks.Where(t => t.ProjectId == _currentProjectId).ToList();
+
+            // Сценарий обычного пользователя: показываем только его задачи
+            if (ApiClient.CurrentUserRole != "Admin")
+            {
+                _currentProjectTasks = _currentProjectTasks.Where(t => t.AssigneeName == ApiClient.CurrentUserName).ToList();
+            }
+
             ApplyFilters();
         }
         catch (Exception ex)
@@ -47,6 +76,7 @@ public partial class DashboardWindow : Window
 
     private void SearchTextBox_TextChanged(object sender, TextChangedEventArgs e) => ApplyFilters();
     private void StatusFilterComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e) => ApplyFilters();
+    private void AssigneeFilterComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e) => ApplyFilters();
 
     private void TasksListBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
@@ -64,7 +94,7 @@ public partial class DashboardWindow : Window
 
     private void ApplyFilters()
     {
-        if (_currentProjectTasks == null || SearchTextBox == null || StatusFilterComboBox == null) return;
+        if (_currentProjectTasks == null || SearchTextBox == null || StatusFilterComboBox == null || AssigneeFilterComboBox == null) return;
 
         var query = _currentProjectTasks.AsQueryable();
 
@@ -79,6 +109,15 @@ public partial class DashboardWindow : Window
             if (statusText != "Все статусы")
             {
                 query = query.Where(t => t.Status == statusText);
+            }
+        }
+
+        if (AssigneeFilterComboBox.SelectedItem is ComboBoxItem selectedAssigneeItem)
+        {
+            string assigneeText = selectedAssigneeItem.Content.ToString() ?? "Все исполнители";
+            if (assigneeText != "Все исполнители" && selectedAssigneeItem.Tag is Guid assigneeId)
+            {
+                query = query.Where(t => t.AssigneeId == assigneeId);
             }
         }
 
@@ -109,7 +148,6 @@ public partial class DashboardWindow : Window
                     _currentProjectId.ToString(),
                     addWindow.TaskDueDate,
                     addWindow.TaskAssigneeId);
-
                 await LoadTasksAsync();
             }
             catch (Exception ex)
