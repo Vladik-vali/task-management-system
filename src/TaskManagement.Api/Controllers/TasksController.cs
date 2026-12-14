@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using TaskManagement.Api.Data;
+using TaskManagement.Contracts;
 using TaskManagement.Contracts.Entities;
 using System;
 using System.Collections.Generic;
@@ -34,7 +35,6 @@ public class TasksController : ControllerBase
         if (task.Id == Guid.Empty)
             task.Id = Guid.NewGuid();
 
-        // Убираем проблему с часовыми поясами для PostgreSQL
         if (task.DueDate.HasValue)
         {
             task.DueDate = DateTime.SpecifyKind(task.DueDate.Value, DateTimeKind.Utc);
@@ -59,7 +59,8 @@ public class TasksController : ControllerBase
         task.Description = updatedTask.Description;
         task.Status = updatedTask.Status;
         task.Priority = updatedTask.Priority;
-        
+        task.AssigneeId = updatedTask.AssigneeId;
+
         if (updatedTask.DueDate.HasValue)
         {
             task.DueDate = DateTime.SpecifyKind(updatedTask.DueDate.Value, DateTimeKind.Utc);
@@ -70,7 +71,23 @@ public class TasksController : ControllerBase
         }
 
         await _context.SaveChangesAsync();
-        return NoContent(); 
+        return NoContent();
+    }
+
+    // --- МЕТОД ДЛЯ НАЗНАЧЕНИЯ ИСПОЛНИТЕЛЯ ---
+    [HttpPut("{id}/assign")]
+    public async Task<IActionResult> AssignUser(Guid id, [FromBody] AssignTaskRequest request)
+    {
+        var task = await _context.Tasks.FindAsync(id);
+        if (task == null)
+        {
+            return NotFound();
+        }
+
+        task.AssigneeId = request.UserId;
+        await _context.SaveChangesAsync();
+
+        return NoContent();
     }
 
     [HttpDelete("{id}")]
@@ -85,6 +102,6 @@ public class TasksController : ControllerBase
         _context.Tasks.Remove(task);
         await _context.SaveChangesAsync();
 
-        return NoContent(); 
+        return NoContent();
     }
 }

@@ -11,4 +11,6 @@ public class TaskDto
     public string Priority { get; set; } = string.Empty;
     public DateTime? DueDate { get; set; }
     public Guid ProjectId { get; set; }
+    public Guid? AssigneeId { get; set; }
+    public string? AssigneeName { get; set; }
 }

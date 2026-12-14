@@ -102,7 +102,14 @@ public partial class DashboardWindow : Window
         {
             try
             {
-                await _apiClient.CreateTaskAsync(addWindow.TaskTitle, addWindow.TaskDescription, addWindow.TaskPriority, _currentProjectId.ToString(), addWindow.TaskDueDate);
+                await _apiClient.CreateTaskAsync(
+                    addWindow.TaskTitle,
+                    addWindow.TaskDescription,
+                    addWindow.TaskPriority,
+                    _currentProjectId.ToString(),
+                    addWindow.TaskDueDate,
+                    addWindow.TaskAssigneeId);
+
                 await LoadTasksAsync();
             }
             catch (Exception ex)

@@ -3,7 +3,7 @@ using System;
 using System.Net.Http.Json;
 using System.Threading.Tasks;
 using System.Collections.Generic;
-using System.Net.Http.Headers; // Для AuthenticationHeaderValue
+using System.Net.Http.Headers;
 
 namespace TaskManagement.WpfClient;
 
@@ -11,7 +11,6 @@ public class ApiClient
 {
     private readonly HttpClient _http;
 
-    // Статические поля для хранения данных пользователя
     public static string CurrentUserToken { get; set; } = string.Empty;
     public static string CurrentUserRole { get; set; } = "User";
     public static string CurrentUserName { get; set; } = "Гость";
@@ -20,14 +19,13 @@ public class ApiClient
     {
         var handler = new HttpClientHandler
         {
+            ServerCertificateCustomValidationCallback = (sender, cert, chain, sslPolicyErrors) => true,
             UseProxy = false,
             AllowAutoRedirect = true
         };
         _http = new HttpClient(handler);
         _http.BaseAddress = new Uri("http://127.0.0.1:5191/api/");
 
-        // --- АВТОМАТИЧЕСКАЯ ПОДСТАНОВКА ТОКЕНА ---
-        // Если токен уже получен при входе, добавляем его в заголовок Authorization
         if (!string.IsNullOrEmpty(CurrentUserToken))
         {
             _http.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", CurrentUserToken);
@@ -42,7 +40,7 @@ public class ApiClient
         return tasks ?? new List<TaskDto>();
     }
 
-    public async Task CreateTaskAsync(string title, string description, string priority, string projectId, DateTime? dueDate)
+    public async Task CreateTaskAsync(string title, string description, string priority, string projectId, DateTime? dueDate, Guid? assigneeId = null)
     {
         var newTask = new
         {
@@ -51,7 +49,8 @@ public class ApiClient
             status = "ToDo",
             priority = priority,
             projectId = projectId,
-            dueDate = dueDate
+            dueDate = dueDate,
+            assigneeId = assigneeId
         };
 
         var response = await _http.PostAsJsonAsync("tasks", newTask);
@@ -66,7 +65,8 @@ public class ApiClient
             description = task.Description,
             status = task.Status,
             priority = task.Priority,
-            dueDate = task.DueDate
+            dueDate = task.DueDate,
+            assigneeId = task.AssigneeId
         });
         response.EnsureSuccessStatusCode();
     }
@@ -74,6 +74,12 @@ public class ApiClient
     public async Task DeleteTaskAsync(Guid id)
     {
         var response = await _http.DeleteAsync($"tasks/{id}");
+        response.EnsureSuccessStatusCode();
+    }
+
+    public async Task AssignUserToTaskAsync(Guid taskId, Guid userId)
+    {
+        var response = await _http.PutAsJsonAsync($"tasks/{taskId}/assign", new { UserId = userId });
         response.EnsureSuccessStatusCode();
     }
 
@@ -94,7 +100,6 @@ public class ApiClient
         };
 
         var response = await _http.PostAsJsonAsync("projects", newProject);
-
         if (!response.IsSuccessStatusCode)
         {
             throw new Exception("Проект с таким названием уже существует.");
@@ -154,7 +159,6 @@ public class ApiClient
         response.EnsureSuccessStatusCode();
     }
 
-    // Класс для чтения ответа от сервера
     public class LoginResponse
     {
         public string Username { get; set; } = string.Empty;
