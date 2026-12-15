@@ -1,11 +1,10 @@
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using TaskManagement.Api.Data;
+using Microsoft.AspNetCore.Authorization;
+using TaskManagement.Contracts;
 using TaskManagement.Contracts.Entities;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using Microsoft.AspNetCore.Authorization;
 
 namespace TaskManagement.Api.Controllers;
 
@@ -14,57 +13,39 @@ namespace TaskManagement.Api.Controllers;
 [Route("api/[controller]")]
 public class UsersController : ControllerBase
 {
-    private readonly AppDbContext _context;
+    private readonly IUserCrudService _userService;
 
-    public UsersController(AppDbContext context)
+    public UsersController(IUserCrudService userService)
     {
-        _context = context;
+        _userService = userService;
     }
 
-    // GET: api/users
-    [Authorize] 
     [HttpGet]
     public async Task<ActionResult<IEnumerable<User>>> GetUsers()
     {
-        return await _context.Users
-            .Select(u => new User
-            {
-                Id = u.Id,
-                Name = u.Name,
-                Email = u.Email,
-                Role = u.Role
-            })
-            .ToListAsync();
+        return Ok(await _userService.GetUsersAsync());
     }
 
-    // POST: api/users
+    [Authorize(Roles = "Admin")]
     [HttpPost]
     public async Task<ActionResult<User>> CreateUser(User user)
     {
-        if (await _context.Users.AnyAsync(u => u.Name == user.Name))
-            return BadRequest(new { message = "Пользователь с таким логином уже существует" });
-
-        user.Id = Guid.NewGuid();
-        user.Role = "User"; // Создаем обычного сотрудника
-        user.Password = BCrypt.Net.BCrypt.HashPassword(user.Password);
-
-        _context.Users.Add(user);
-        await _context.SaveChangesAsync();
-
-        user.Password = ""; // Скрываем пароль в ответе
-        return Ok(user);
+        try
+        {
+            var created = await _userService.CreateUserAsync(user);
+            return Ok(created);
+        }
+        catch (InvalidOperationException ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
     }
 
-    // DELETE: api/users/{id}
+    [Authorize(Roles = "Admin")]
     [HttpDelete("{id}")]
     public async Task<IActionResult> DeleteUser(Guid id)
     {
-        var user = await _context.Users.FindAsync(id);
-        if (user == null) return NotFound();
-        if (user.Role == "Admin") return BadRequest(new { message = "Нельзя удалить администратора" });
-
-        _context.Users.Remove(user);
-        await _context.SaveChangesAsync();
-        return NoContent();
+        var result = await _userService.DeleteUserAsync(id);
+        return result ? NoContent() : BadRequest(new { message = "Пользователь не найден или является администратором" });
     }
 }

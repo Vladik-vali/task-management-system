@@ -5,14 +5,19 @@ using BCrypt.Net;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
+using TaskManagement.Api.Services;
+using TaskManagement.Contracts;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
 
-builder.Services.AddControllers();
+builder.Services.AddControllers(); 
 builder.Services.AddOpenApi();
+builder.Services.AddScoped<ITaskCrudService, TaskCrudService>();
+builder.Services.AddScoped<IProjectService, ProjectService>();
+builder.Services.AddScoped<IUserCrudService, UserCrudService>();
 
 var jwtKey = "SUPER_SECRET_KEY_FOR_TASK_MANAGEMENT_SYSTEM_1234567890"; // Секретный ключ
 var jwtIssuer = "TaskManagementApi";

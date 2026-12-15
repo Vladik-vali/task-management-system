@@ -1,0 +1,85 @@
+using Microsoft.EntityFrameworkCore;
+using TaskManagement.Api.Data;
+using TaskManagement.Contracts;
+using TaskManagement.Contracts.Entities;
+
+namespace TaskManagement.Api.Services;
+
+public class TaskCrudService : ITaskCrudService
+{
+    private readonly AppDbContext _context;
+
+    public TaskCrudService(AppDbContext context)
+    {
+        _context = context;
+    }
+
+    public async Task<IEnumerable<TaskItem>> GetTasksAsync(Guid? assigneeId = null)
+    {
+        var query = _context.Tasks.AsQueryable();
+        if (assigneeId.HasValue)
+            query = query.Where(t => t.AssigneeId == assigneeId.Value);
+        return await query.ToListAsync();
+    }
+
+    public async Task<TaskItem?> GetTaskByIdAsync(Guid id)
+    {
+        return await _context.Tasks.FindAsync(id);
+    }
+
+    public async Task<TaskItem> CreateTaskAsync(TaskItem task)
+    {
+        if (task.Id == Guid.Empty)
+            task.Id = Guid.NewGuid();
+
+        if (task.DueDate.HasValue)
+            task.DueDate = DateTime.SpecifyKind(task.DueDate.Value, DateTimeKind.Utc);
+
+        _context.Tasks.Add(task);
+        await _context.SaveChangesAsync();
+        return task;
+    }
+
+    public async Task<bool> UpdateTaskAsync(Guid id, TaskItem updatedTask)
+    {
+        var task = await _context.Tasks.FindAsync(id);
+        if (task == null) return false;
+
+        task.Title = updatedTask.Title;
+        task.Description = updatedTask.Description;
+        task.Status = updatedTask.Status;
+        task.Priority = updatedTask.Priority;
+        task.AssigneeId = updatedTask.AssigneeId;
+
+        if (updatedTask.DueDate.HasValue)
+            task.DueDate = DateTime.SpecifyKind(updatedTask.DueDate.Value, DateTimeKind.Utc);
+        else
+            task.DueDate = null;
+
+        await _context.SaveChangesAsync();
+        return true;
+    }
+
+    public async Task<bool> DeleteTaskAsync(Guid id)
+    {
+        var task = await _context.Tasks.FindAsync(id);
+        if (task == null) return false;
+
+        _context.Tasks.Remove(task);
+        await _context.SaveChangesAsync();
+        return true;
+    }
+
+    public async Task<bool> AssignUserAsync(Guid taskId, Guid userId)
+    {
+        var task = await _context.Tasks.FindAsync(taskId);
+        if (task == null) return false;
+
+        var user = await _context.Users.FindAsync(userId);
+        if (user == null) return false;
+
+        task.AssigneeId = userId;
+        await _context.SaveChangesAsync();
+        return true;
+    }
+}

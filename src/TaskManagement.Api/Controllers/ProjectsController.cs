@@ -1,11 +1,10 @@
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using TaskManagement.Api.Data;
+using Microsoft.AspNetCore.Authorization;
+using TaskManagement.Contracts;
 using TaskManagement.Contracts.Entities;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using Microsoft.AspNetCore.Authorization;
 
 namespace TaskManagement.Api.Controllers;
 
@@ -14,68 +13,47 @@ namespace TaskManagement.Api.Controllers;
 [Route("api/[controller]")]
 public class ProjectsController : ControllerBase
 {
-    private readonly AppDbContext _context;
+    private readonly IProjectService _projectService;
 
-    public ProjectsController(AppDbContext context)
+    public ProjectsController(IProjectService projectService)
     {
-        _context = context;
+        _projectService = projectService;
     }
 
-    // GET: api/projects
     [HttpGet]
     public async Task<ActionResult<IEnumerable<Project>>> GetProjects()
     {
-        return await _context.Projects.ToListAsync();
+        return Ok(await _projectService.GetProjectsAsync());
     }
 
-    // POST: api/projects
     [Authorize(Roles = "Admin")]
     [HttpPost]
     public async Task<ActionResult<Project>> CreateProject(Project project)
     {
-        project.Id = Guid.NewGuid();
-        project.CreatedAt = DateTime.UtcNow;
-        _context.Projects.Add(project);
-        await _context.SaveChangesAsync();
-        return Ok(project);
+        try
+        {
+            var created = await _projectService.CreateProjectAsync(project);
+            return Ok(created);
+        }
+        catch (InvalidOperationException ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
     }
 
-    // PUT: api/projects/{id} (ДЛЯ РЕДАКТИРОВАНИЯ)
+    [Authorize(Roles = "Admin")]
     [HttpPut("{id}")]
     public async Task<IActionResult> UpdateProject(Guid id, Project updatedProject)
     {
-        var project = await _context.Projects.FindAsync(id);
-        if (project == null)
-        {
-            return NotFound();
-        }
-
-        project.Title = updatedProject.Title;
-        project.Description = updatedProject.Description;
-
-        await _context.SaveChangesAsync();
-        return NoContent();
+        var result = await _projectService.UpdateProjectAsync(id, updatedProject);
+        return result ? NoContent() : NotFound();
     }
 
-    // DELETE: api/projects/{id} (ДЛЯ УДАЛЕНИЯ)
+    [Authorize(Roles = "Admin")]
     [HttpDelete("{id}")]
     public async Task<IActionResult> DeleteProject(Guid id)
     {
-        var project = await _context.Projects.FindAsync(id);
-        if (project == null)
-        {
-            return NotFound();
-        }
-
-        // Сначала нужно удалить задачи этого проекта (если настроено каскадное удаление, это не обязательно, но лучше подстраховаться)
-        var tasks = await _context.Tasks.Where(t => t.ProjectId == id).ToListAsync();
-        if (tasks.Any())
-        {
-            _context.Tasks.RemoveRange(tasks);
-        }
-
-        _context.Projects.Remove(project);
-        await _context.SaveChangesAsync();
-        return NoContent();
+        var result = await _projectService.DeleteProjectAsync(id);
+        return result ? NoContent() : NotFound();
     }
 }
