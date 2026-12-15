@@ -22,18 +22,19 @@ public class UsersController : ControllerBase
     }
 
     // GET: api/users
-    [Authorize(Roles = "Admin")]
+    [Authorize] 
     [HttpGet]
     public async Task<ActionResult<IEnumerable<User>>> GetUsers()
     {
-        // Возвращаем всех, кроме паролей (в целях безопасности)
-        return await _context.Users.Select(u => new User
-        {
-            Id = u.Id,
-            Name = u.Name,
-            Email = u.Email,
-            Role = u.Role
-        }).ToListAsync();
+        return await _context.Users
+            .Select(u => new User
+            {
+                Id = u.Id,
+                Name = u.Name,
+                Email = u.Email,
+                Role = u.Role
+            })
+            .ToListAsync();
     }
 
     // POST: api/users

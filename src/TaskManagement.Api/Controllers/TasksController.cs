@@ -28,9 +28,7 @@ public class TasksController : ControllerBase
         var query = _context.Tasks.AsQueryable();
 
         if (assigneeId.HasValue)
-        {
             query = query.Where(t => t.AssigneeId == assigneeId.Value);
-        }
 
         return await query.ToListAsync();
     }

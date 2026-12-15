@@ -60,7 +60,20 @@ public partial class DashboardWindow : Window
             var allTasks = await _apiClient.GetTasksAsync();
             _currentProjectTasks = allTasks.Where(t => t.ProjectId == _currentProjectId).ToList();
 
-            // Сценарий обычного пользователя: показываем только его задачи
+            var users = await _apiClient.GetUsersAsync();
+            foreach (var task in _currentProjectTasks)
+            {
+                if (task.AssigneeId.HasValue)
+                {
+                    var user = users.FirstOrDefault(u => u.Id == task.AssigneeId.Value);
+                    task.AssigneeName = user?.Name ?? "Не назначен";
+                }
+                else
+                {
+                    task.AssigneeName = "Не назначен";
+                }
+            }
+
             if (ApiClient.CurrentUserRole != "Admin")
             {
                 _currentProjectTasks = _currentProjectTasks.Where(t => t.AssigneeName == ApiClient.CurrentUserName).ToList();
@@ -70,7 +83,7 @@ public partial class DashboardWindow : Window
         }
         catch (Exception ex)
         {
-            MessageBox.Show($"Ошибка загрузки: {ex.Message}", "Ошибка API", MessageBoxButton.OK, MessageBoxImage.Error);
+            MessageBox.Show($"Ошибка загрузки: {ex.Message}");
         }
     }
 
