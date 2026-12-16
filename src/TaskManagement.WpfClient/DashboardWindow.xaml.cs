@@ -125,6 +125,9 @@ public partial class DashboardWindow : Window
         }
     }
 
+    private void PriorityFilterComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e) => ApplyFilters();
+    private void DueDateFilterComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e) => ApplyFilters();
+
     private void ApplyFilters()
     {
         if (_currentProjectTasks == null || SearchTextBox == null || StatusFilterComboBox == null || AssigneeFilterComboBox == null) return;
@@ -132,26 +135,40 @@ public partial class DashboardWindow : Window
         var query = _currentProjectTasks.AsQueryable();
 
         if (!string.IsNullOrWhiteSpace(SearchTextBox.Text))
-        {
             query = query.Where(t => t.Title.Contains(SearchTextBox.Text, StringComparison.OrdinalIgnoreCase));
-        }
 
         if (StatusFilterComboBox.SelectedItem is ComboBoxItem selectedStatusItem)
         {
             string statusText = selectedStatusItem.Content.ToString() ?? "Все статусы";
             if (statusText != "Все статусы")
-            {
                 query = query.Where(t => t.Status == statusText);
-            }
         }
 
         if (AssigneeFilterComboBox.SelectedItem is ComboBoxItem selectedAssigneeItem)
         {
             string assigneeText = selectedAssigneeItem.Content.ToString() ?? "Все исполнители";
             if (assigneeText != "Все исполнители" && selectedAssigneeItem.Tag is Guid assigneeId)
-            {
                 query = query.Where(t => t.AssigneeId == assigneeId);
-            }
+        }
+
+        if (PriorityFilterComboBox.SelectedItem is ComboBoxItem selectedPriorityItem)
+        {
+            string priorityText = selectedPriorityItem.Content.ToString() ?? "Все приоритеты";
+            if (priorityText != "Все приоритеты")
+                query = query.Where(t => t.Priority == priorityText);
+        }
+
+        if (DueDateFilterComboBox.SelectedItem is ComboBoxItem selectedDueItem)
+        {
+            string dueText = selectedDueItem.Content.ToString() ?? "Все сроки";
+            var now = DateTime.UtcNow;
+
+            if (dueText == "Просроченные")
+                query = query.Where(t => t.DueDate.HasValue && t.DueDate.Value < now);
+            else if (dueText == "На этой неделе")
+                query = query.Where(t => t.DueDate.HasValue && t.DueDate.Value <= now.AddDays(7));
+            else if (dueText == "Без срока")
+                query = query.Where(t => !t.DueDate.HasValue);
         }
 
         var result = query.ToList();

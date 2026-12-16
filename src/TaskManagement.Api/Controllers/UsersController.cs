@@ -52,7 +52,14 @@ public class UsersController : ControllerBase
     [HttpDelete("{id}")]
     public async Task<IActionResult> DeleteUser(Guid id)
     {
-        var result = await _userService.DeleteUserAsync(id);
-        return result ? NoContent() : BadRequest(new { message = "Пользователь не найден или является администратором" });
+        try
+        {
+            var result = await _userService.DeleteUserAsync(id);
+            return result ? NoContent() : BadRequest(new { message = "Пользователь не найден или является администратором" });
+        }
+        catch (InvalidOperationException ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
     }
 }

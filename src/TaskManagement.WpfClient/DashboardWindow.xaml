@@ -73,6 +73,22 @@
                             <ComboBoxItem Content="Все исполнители" IsSelected="True"/>
                         </ComboBox>
 
+                        <!-- Фильтр по приоритету -->
+                        <ComboBox x:Name="PriorityFilterComboBox" Width="120" Height="35" Margin="10,0,0,0" Background="#333333" Foreground="Black" SelectionChanged="PriorityFilterComboBox_SelectionChanged">
+                            <ComboBoxItem Content="Все приоритеты" IsSelected="True"/>
+                            <ComboBoxItem Content="Low"/>
+                            <ComboBoxItem Content="Medium"/>
+                            <ComboBoxItem Content="High"/>
+                        </ComboBox>
+
+                        <!-- Фильтр по сроку -->
+                        <ComboBox x:Name="DueDateFilterComboBox" Width="150" Height="35" Margin="10,0,0,0" Background="#333333" Foreground="Black" SelectionChanged="DueDateFilterComboBox_SelectionChanged">
+                            <ComboBoxItem Content="Все сроки" IsSelected="True"/>
+                            <ComboBoxItem Content="Просроченные"/>
+                            <ComboBoxItem Content="На этой неделе"/>
+                            <ComboBoxItem Content="Без срока"/>
+                        </ComboBox>
+
                         <!-- Поле поиска -->
                         <TextBox x:Name="SearchTextBox" Width="200" Height="35" Margin="10,0,0,0" Background="#333333" Foreground="White" BorderBrush="#555555" TextChanged="SearchTextBox_TextChanged" ToolTip="Поиск по названию..."/>
                     </StackPanel>

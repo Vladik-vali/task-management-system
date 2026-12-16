@@ -12,4 +12,6 @@ public interface IProjectService
     Task<Project> CreateProjectAsync(Project project);
     Task<bool> UpdateProjectAsync(Guid id, Project updatedProject);
     Task<bool> DeleteProjectAsync(Guid id);
+    Task<bool> ArchiveProjectAsync(Guid id);
+    Task<bool> CompleteProjectAsync(Guid id);
 }

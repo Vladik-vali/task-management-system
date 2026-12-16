@@ -110,10 +110,10 @@ public partial class ProjectsWindow : Window
     {
         if (ProjectsListBox.SelectedItem is ProjectDto selectedProject)
         {
-            var result = MessageBox.Show($"Вы уверены, что хотите удалить проект \"{selectedProject.Title}\"?",
-                                         "Подтверждение удаления",
-                                         MessageBoxButton.YesNo,
-                                         MessageBoxImage.Warning);
+            var result = MessageBox.Show($"Вы уверены, что хотите удалить проект \"{selectedProject.Title}\"?\nВсе связанные задачи также будут удалены.",
+                             "Подтверждение удаления",
+                             MessageBoxButton.YesNo,
+                             MessageBoxImage.Warning);
 
             if (result == MessageBoxResult.Yes)
             {

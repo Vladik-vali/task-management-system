@@ -7,7 +7,6 @@ namespace TaskManagement.WpfClient;
 public partial class EditTaskWindow : Window
 {
     public TaskDto UpdatedTask { get; private set; }
-
     private readonly ApiClient _apiClient;
 
     public EditTaskWindow(TaskDto task)
@@ -16,11 +15,9 @@ public partial class EditTaskWindow : Window
         _apiClient = new ApiClient();
         UpdatedTask = task;
 
-        // Заполняем поля текущими значениями
         TitleTextBox.Text = task.Title;
         DescriptionTextBox.Text = task.Description;
 
-        // Устанавливаем выбранный статус
         foreach (ComboBoxItem item in StatusComboBox.Items)
         {
             if (item.Content.ToString() == task.Status)
@@ -30,7 +27,6 @@ public partial class EditTaskWindow : Window
             }
         }
 
-        // Устанавливаем выбранный приоритет
         foreach (ComboBoxItem item in PriorityComboBox.Items)
         {
             if (item.Content.ToString() == task.Priority)
@@ -40,7 +36,21 @@ public partial class EditTaskWindow : Window
             }
         }
 
-        // Загружаем список пользователей для выбора исполнителя
+        // Заполняем срок
+        if (task.DueDate.HasValue)
+        {
+            DueDatePicker.SelectedDate = task.DueDate.Value;
+        }
+        else
+        {
+            NoDueDateCheckBox.IsChecked = true;
+        }
+
+        NoDueDateCheckBox.Checked += (s, e) => DueDatePicker.IsEnabled = false;
+        NoDueDateCheckBox.Unchecked += (s, e) => DueDatePicker.IsEnabled = true;
+        if (NoDueDateCheckBox.IsChecked == true)
+            DueDatePicker.IsEnabled = false;
+
         Loaded += async (s, e) => await LoadUsersAsync(task.AssigneeId);
     }
 
@@ -53,7 +63,6 @@ public partial class EditTaskWindow : Window
 
             if (currentAssigneeId.HasValue)
             {
-                // Находим текущего исполнителя в списке и выбираем его
                 foreach (UserDto user in users)
                 {
                     if (user.Id == currentAssigneeId.Value)
@@ -83,15 +92,17 @@ public partial class EditTaskWindow : Window
         UpdatedTask.Status = (StatusComboBox.SelectedItem as ComboBoxItem)?.Content.ToString() ?? "ToDo";
         UpdatedTask.Priority = (PriorityComboBox.SelectedItem as ComboBoxItem)?.Content.ToString() ?? "Medium";
 
-        // Сохраняем выбранного исполнителя
-        if (AssigneeComboBox.SelectedItem is UserDto selectedUser)
-        {
-            UpdatedTask.AssigneeId = selectedUser.Id;
-        }
+        // Срок
+        if (NoDueDateCheckBox.IsChecked == true)
+            UpdatedTask.DueDate = null;
         else
-        {
+            UpdatedTask.DueDate = DueDatePicker.SelectedDate;
+
+        // Исполнитель
+        if (AssigneeComboBox.SelectedItem is UserDto selectedUser)
+            UpdatedTask.AssigneeId = selectedUser.Id;
+        else
             UpdatedTask.AssigneeId = null;
-        }
 
         DialogResult = true;
     }

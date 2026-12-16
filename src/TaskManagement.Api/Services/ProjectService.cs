@@ -70,4 +70,22 @@ public class ProjectService : IProjectService
         await _context.SaveChangesAsync();
         return true;
     }
+
+    public async Task<bool> ArchiveProjectAsync(Guid id)
+    {
+        var project = await _context.Projects.FindAsync(id);
+        if (project == null) return false;
+        project.Status = "Archived";
+        await _context.SaveChangesAsync();
+        return true;
+    }
+
+    public async Task<bool> CompleteProjectAsync(Guid id)
+    {
+        var project = await _context.Projects.FindAsync(id);
+        if (project == null) return false;
+        project.Status = "Completed";
+        await _context.SaveChangesAsync();
+        return true;
+    }
 }

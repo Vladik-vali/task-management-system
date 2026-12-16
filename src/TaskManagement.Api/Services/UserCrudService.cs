@@ -53,6 +53,11 @@ public class UserCrudService : IUserCrudService
         if (user == null) return false;
         if (user.Role == "Admin") return false;
 
+        // Проверка, есть ли назначенные задачи
+        var hasTasks = await _context.Tasks.AnyAsync(t => t.AssigneeId == id);
+        if (hasTasks)
+            throw new InvalidOperationException("Нельзя удалить пользователя, у которого есть назначенные задачи.");
+
         _context.Users.Remove(user);
         await _context.SaveChangesAsync();
         return true;

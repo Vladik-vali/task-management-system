@@ -58,6 +58,21 @@ public class TaskCrudService : ITaskCrudService
         var task = await _context.Tasks.FindAsync(id);
         if (task == null) return false;
 
+        // Правила перехода статусов
+        if (task.Status != updatedTask.Status)
+        {
+            var allowed = (task.Status, updatedTask.Status) switch
+            {
+                ("ToDo", "InProgress") => true,
+                ("InProgress", "Done") => true,
+                ("InProgress", "ToDo") => true,
+                ("Done", "ToDo") => true,
+                _ => false
+            };
+            if (!allowed)
+                throw new InvalidOperationException($"Недопустимый переход статуса: {task.Status} → {updatedTask.Status}");
+        }
+
         task.Title = updatedTask.Title;
         task.Description = updatedTask.Description;
         task.Status = updatedTask.Status;

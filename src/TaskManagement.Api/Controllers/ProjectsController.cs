@@ -75,4 +75,18 @@ public class ProjectsController : ControllerBase
         var result = await _projectService.DeleteProjectAsync(id);
         return result ? NoContent() : NotFound();
     }
+
+    [HttpPost("{id}/archive")]
+    public async Task<IActionResult> ArchiveProject(Guid id)
+    {
+        var result = await _projectService.ArchiveProjectAsync(id);
+        return result ? NoContent() : NotFound();
+    }
+
+    [HttpPost("{id}/complete")]
+    public async Task<IActionResult> CompleteProject(Guid id)
+    {
+        var result = await _projectService.CompleteProjectAsync(id);
+        return result ? NoContent() : NotFound();
+    }
 }
