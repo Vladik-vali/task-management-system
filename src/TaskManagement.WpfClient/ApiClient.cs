@@ -5,6 +5,8 @@ using System.Threading.Tasks;
 using System.Collections.Generic;
 using System.Net.Http.Headers;
 using TaskManagement.Contracts;
+using Microsoft.Extensions.Configuration;
+using System.IO;
 
 namespace TaskManagement.WpfClient;
 
@@ -25,7 +27,7 @@ public class ApiClient
             AllowAutoRedirect = true
         };
         _http = new HttpClient(handler);
-        _http.BaseAddress = new Uri("http://127.0.0.1:5191/api/");
+        _http.BaseAddress = new Uri(GetApiUrl());
 
         if (!string.IsNullOrEmpty(CurrentUserToken))
         {
@@ -179,12 +181,21 @@ public class ApiClient
         await EnsureSuccessAsync(response);
     }
 
-    public async Task<AnalyticsSummaryDto> GetProjectSummaryAsync(Guid projectId)
+    public async Task<ProjectAnalyticsDto> GetProjectAnalyticsAsync(Guid projectId)
     {
         var response = await _http.GetAsync($"analytics/project/{projectId}");
         await EnsureSuccessAsync(response);
-        var summary = await response.Content.ReadFromJsonAsync<AnalyticsSummaryDto>();
-        return summary ?? new AnalyticsSummaryDto();
+        var analytics = await response.Content.ReadFromJsonAsync<ProjectAnalyticsDto>();
+        return analytics ?? new ProjectAnalyticsDto();
+    }
+
+    private static string GetApiUrl()
+    {
+        var builder = new ConfigurationBuilder()
+            .SetBasePath(AppContext.BaseDirectory)
+            .AddJsonFile("appsettings.json", optional: true);
+        var config = builder.Build();
+        return config["ApiSettings:BaseUrl"] ?? "http://127.0.0.1:5191/api/";
     }
 
     public class LoginResponse

@@ -94,16 +94,12 @@ public partial class DashboardWindow : Window
     {
         try
         {
-            var summary = await _apiClient.GetProjectSummaryAsync(_currentProjectId);
-            ProjectStatsText.Text = $"Всего задач: {summary.TotalTasks} | Выполнено: {summary.CompletedTasks} | В работе: {summary.InProgressTasks}";
+            var analytics = await _apiClient.GetProjectAnalyticsAsync(_currentProjectId);
+            ProjectStatsText.Text = $"Всего задач: {analytics.TotalTasks} | Выполнено: {analytics.DoneTasks} | В работе: {analytics.InProgressTasks} | Просрочено: {analytics.OverdueTasks} | Выполнение: {analytics.CompletionPercentage}%";
         }
         catch (Exception ex)
         {
-            // Если не удалось получить статистику с сервера, считаем локально
-            int total = _currentProjectTasks.Count;
-            int done = _currentProjectTasks.Count(t => t.Status == "Done");
-            int inProgress = _currentProjectTasks.Count(t => t.Status == "InProgress");
-            ProjectStatsText.Text = $"Всего задач: {total} | Выполнено: {done} | В работе: {inProgress}";
+            MessageBox.Show($"Ошибка загрузки аналитики: {ex.Message}");
         }
     }
 

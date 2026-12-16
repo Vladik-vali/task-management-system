@@ -19,8 +19,8 @@ public class AnalyticsController : ControllerBase
     }
 
     [HttpGet("project/{projectId}")]
-    public async Task<ActionResult<AnalyticsSummaryDto>> GetProjectSummary(Guid projectId)
+    public async Task<ActionResult<ProjectAnalyticsDto>> GetProjectAnalytics(Guid projectId)
     {
-        return Ok(await _analyticsService.GetProjectSummaryAsync(projectId));
+        return Ok(await _analyticsService.GetProjectAnalyticsAsync(projectId));
     }
 }
