@@ -161,11 +161,13 @@ dotnet test
 
 ## 7. Документация проекта
 
-- [Этап 1. Артефакты и протоколы проекта](Etap_1_task-management-system.md)
-- [Этап 2. Настройка Git](Etap_2_task-management-system.md)
-- [Этап 3. Разработка и интеграция модулей](Etap_3_task-management-system.md)
-- [Этап 4. Отладка отдельных модулей](Etap_4_task-management-system.md)
-- [Этап 5. Инспекция кода модулей проекта](Etap_5_task-management-system.md)
+## Документация
+- [Назначение и границы](docs/project-scope.md)
+- [Архитектура](docs/architecture.md)
+- [Модули](docs/modules.md)
+- [Зависимости](docs/dependencies.md)
+- [Контракты API](docs/contracts.md)
+- [Тестирование](docs/testing.md)
 
 ## 8. Остановка системы
 

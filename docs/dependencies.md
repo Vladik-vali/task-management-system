@@ -3,10 +3,9 @@
 ## Внутренние
 
 ```text
-Api → Tasks → Contracts
-Api → Projects → Contracts
-Api → Users → Contracts
-Api → Analytics → Contracts
+- `TaskManagement.Api` → `TaskManagement.Contracts`, `TaskManagement.Tasks`, `TaskManagement.Users`
+- `TaskManagement.WpfClient` → `TaskManagement.Contracts`
+- `TaskManagement.UnitTests` → `TaskManagement.Api`, `TaskManagement.Contracts`
 ```
 
 ## Внешние
