@@ -33,10 +33,40 @@ public class ApiClient
         }
     }
 
+    // Универсальный метод для обработки ответа и выброса понятного исключения
+    private async Task EnsureSuccessAsync(HttpResponseMessage response)
+    {
+        if (response.IsSuccessStatusCode) return;
+
+        string message = response.StatusCode switch
+        {
+            System.Net.HttpStatusCode.BadRequest => "Некорректные данные запроса.",
+            System.Net.HttpStatusCode.Unauthorized => "Требуется авторизация. Войдите в систему.",
+            System.Net.HttpStatusCode.Forbidden => "Недостаточно прав для выполнения операции.",
+            System.Net.HttpStatusCode.NotFound => "Запись не найдена.",
+            System.Net.HttpStatusCode.Conflict => "Конфликт данных (например, дубликат).",
+            System.Net.HttpStatusCode.InternalServerError => "Внутренняя ошибка сервера.",
+            _ => $"Ошибка сервера: {(int)response.StatusCode}"
+        };
+
+        // Пытаемся прочитать сообщение от сервера (если есть)
+        try
+        {
+            var body = await response.Content.ReadAsStringAsync();
+            if (!string.IsNullOrWhiteSpace(body))
+            {
+                message += $" ({body})";
+            }
+        }
+        catch { /* игнорируем */ }
+
+        throw new Exception(message);
+    }
+
     public async Task<List<TaskDto>> GetTasksAsync()
     {
         var response = await _http.GetAsync("tasks");
-        response.EnsureSuccessStatusCode();
+        await EnsureSuccessAsync(response);
         var tasks = await response.Content.ReadFromJsonAsync<List<TaskDto>>();
         return tasks ?? new List<TaskDto>();
     }
@@ -55,7 +85,7 @@ public class ApiClient
         };
 
         var response = await _http.PostAsJsonAsync("tasks", newTask);
-        response.EnsureSuccessStatusCode();
+        await EnsureSuccessAsync(response);
     }
 
     public async Task UpdateTaskAsync(Guid id, TaskDto task)
@@ -69,54 +99,46 @@ public class ApiClient
             dueDate = task.DueDate,
             assigneeId = task.AssigneeId
         });
-        response.EnsureSuccessStatusCode();
+        await EnsureSuccessAsync(response);
     }
 
     public async Task DeleteTaskAsync(Guid id)
     {
         var response = await _http.DeleteAsync($"tasks/{id}");
-        response.EnsureSuccessStatusCode();
+        await EnsureSuccessAsync(response);
     }
 
     public async Task AssignUserToTaskAsync(Guid taskId, Guid userId)
     {
         var response = await _http.PutAsJsonAsync($"tasks/{taskId}/assign", new { UserId = userId });
-        response.EnsureSuccessStatusCode();
+        await EnsureSuccessAsync(response);
     }
 
     public async Task<List<ProjectDto>> GetProjectsAsync()
     {
         var response = await _http.GetAsync("projects");
-        response.EnsureSuccessStatusCode();
+        await EnsureSuccessAsync(response);
         var projects = await response.Content.ReadFromJsonAsync<List<ProjectDto>>();
         return projects ?? new List<ProjectDto>();
     }
 
     public async Task CreateProjectAsync(string title, string description)
     {
-        var newProject = new
-        {
-            title = title,
-            description = description
-        };
-
+        var newProject = new { title = title, description = description };
         var response = await _http.PostAsJsonAsync("projects", newProject);
-        if (!response.IsSuccessStatusCode)
-        {
-            throw new Exception("Проект с таким названием уже существует.");
-        }
+        await EnsureSuccessAsync(response);
     }
 
     public async Task UpdateProjectAsync(Guid id, string title, string description)
     {
         var response = await _http.PutAsJsonAsync($"projects/{id}", new { title, description });
-        response.EnsureSuccessStatusCode();
+        await EnsureSuccessAsync(response);
     }
 
     public async Task DeleteProjectAsync(Guid id)
     {
         var response = await _http.DeleteAsync($"projects/{id}");
-        response.EnsureSuccessStatusCode();
+        await EnsureSuccessAsync(response);
     }
 
     public async Task<bool> LoginAsync(string username, string password)
@@ -140,7 +162,7 @@ public class ApiClient
     public async Task<List<UserDto>> GetUsersAsync()
     {
         var response = await _http.GetAsync("users");
-        response.EnsureSuccessStatusCode();
+        await EnsureSuccessAsync(response);
         var users = await response.Content.ReadFromJsonAsync<List<UserDto>>();
         return users ?? new List<UserDto>();
     }
@@ -148,22 +170,19 @@ public class ApiClient
     public async Task CreateUserAsync(string name, string email, string password)
     {
         var response = await _http.PostAsJsonAsync("users", new { Name = name, Email = email, Password = password });
-        if (!response.IsSuccessStatusCode)
-        {
-            throw new Exception("Ошибка создания пользователя (возможно, логин занят)");
-        }
+        await EnsureSuccessAsync(response);
     }
 
     public async Task DeleteUserAsync(Guid id)
     {
         var response = await _http.DeleteAsync($"users/{id}");
-        response.EnsureSuccessStatusCode();
+        await EnsureSuccessAsync(response);
     }
 
     public async Task<AnalyticsSummaryDto> GetProjectSummaryAsync(Guid projectId)
     {
         var response = await _http.GetAsync($"analytics/project/{projectId}");
-        response.EnsureSuccessStatusCode();
+        await EnsureSuccessAsync(response);
         var summary = await response.Content.ReadFromJsonAsync<AnalyticsSummaryDto>();
         return summary ?? new AnalyticsSummaryDto();
     }

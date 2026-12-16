@@ -44,6 +44,12 @@ public class ProjectService : IProjectService
         var project = await _context.Projects.FindAsync(id);
         if (project == null) return false;
 
+        // Проверка дубликата названия
+        var exists = await _context.Projects
+            .AnyAsync(p => p.Id != id && p.Title.ToLower() == updatedProject.Title.ToLower());
+        if (exists)
+            throw new InvalidOperationException("Проект с таким названием уже существует.");
+
         project.Title = updatedProject.Title;
         project.Description = updatedProject.Description;
 

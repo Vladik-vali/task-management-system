@@ -29,6 +29,19 @@ public class TaskCrudService : ITaskCrudService
 
     public async Task<TaskItem> CreateTaskAsync(TaskItem task)
     {
+        // Проверка существования проекта
+        var projectExists = await _context.Projects.AnyAsync(p => p.Id == task.ProjectId);
+        if (!projectExists)
+            throw new InvalidOperationException("Проект не найден.");
+
+        // Проверка существования исполнителя
+        if (task.AssigneeId.HasValue)
+        {
+            var userExists = await _context.Users.AnyAsync(u => u.Id == task.AssigneeId.Value);
+            if (!userExists)
+                throw new InvalidOperationException("Исполнитель не найден.");
+        }
+
         if (task.Id == Guid.Empty)
             task.Id = Guid.NewGuid();
 

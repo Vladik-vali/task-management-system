@@ -28,8 +28,14 @@ public class ProjectsController : ControllerBase
 
     [Authorize(Roles = "Admin")]
     [HttpPost]
-    public async Task<ActionResult<Project>> CreateProject(Project project)
+    public async Task<ActionResult<Project>> CreateProject([FromBody] CreateProjectRequest request)
     {
+        var project = new Project
+        {
+            Title = request.Title,
+            Description = request.Description ?? string.Empty
+        };
+
         try
         {
             var created = await _projectService.CreateProjectAsync(project);
@@ -43,10 +49,23 @@ public class ProjectsController : ControllerBase
 
     [Authorize(Roles = "Admin")]
     [HttpPut("{id}")]
-    public async Task<IActionResult> UpdateProject(Guid id, Project updatedProject)
+    public async Task<IActionResult> UpdateProject(Guid id, [FromBody] CreateProjectRequest request)
     {
-        var result = await _projectService.UpdateProjectAsync(id, updatedProject);
-        return result ? NoContent() : NotFound();
+        var project = new Project
+        {
+            Title = request.Title,
+            Description = request.Description ?? string.Empty
+        };
+
+        try
+        {
+            var result = await _projectService.UpdateProjectAsync(id, project);
+            return result ? NoContent() : NotFound();
+        }
+        catch (InvalidOperationException ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
     }
 
     [Authorize(Roles = "Admin")]

@@ -28,8 +28,15 @@ public class UsersController : ControllerBase
 
     [Authorize(Roles = "Admin")]
     [HttpPost]
-    public async Task<ActionResult<User>> CreateUser(User user)
+    public async Task<ActionResult<User>> CreateUser([FromBody] CreateUserRequest request)
     {
+        var user = new User
+        {
+            Name = request.Name,
+            Email = request.Email,
+            Password = request.Password
+        };
+
         try
         {
             var created = await _userService.CreateUserAsync(user);

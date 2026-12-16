@@ -21,5 +21,9 @@ public class AppDbContext : DbContext
         modelBuilder.Entity<Project>()
             .HasIndex(p => p.Title)
             .IsUnique();
+        // Уникальный индекс для имени пользователя
+        modelBuilder.Entity<User>()
+            .HasIndex(u => u.Name)
+            .IsUnique();
     }
 }
