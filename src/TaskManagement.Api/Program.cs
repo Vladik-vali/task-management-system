@@ -18,6 +18,7 @@ builder.Services.AddOpenApi();
 builder.Services.AddScoped<ITaskCrudService, TaskCrudService>();
 builder.Services.AddScoped<IProjectService, ProjectService>();
 builder.Services.AddScoped<IUserCrudService, UserCrudService>();
+builder.Services.AddScoped<IAnalyticsService, AnalyticsService>();
 
 var jwtKey = "SUPER_SECRET_KEY_FOR_TASK_MANAGEMENT_SYSTEM_1234567890"; // Секретный ключ
 var jwtIssuer = "TaskManagementApi";

@@ -60,30 +60,35 @@ public partial class DashboardWindow : Window
             var allTasks = await _apiClient.GetTasksAsync();
             _currentProjectTasks = allTasks.Where(t => t.ProjectId == _currentProjectId).ToList();
 
-            var users = await _apiClient.GetUsersAsync();
-            foreach (var task in _currentProjectTasks)
-            {
-                if (task.AssigneeId.HasValue)
-                {
-                    var user = users.FirstOrDefault(u => u.Id == task.AssigneeId.Value);
-                    task.AssigneeName = user?.Name ?? "Не назначен";
-                }
-                else
-                {
-                    task.AssigneeName = "Не назначен";
-                }
-            }
-
+            // Сценарий обычного пользователя: показываем только его задачи
             if (ApiClient.CurrentUserRole != "Admin")
             {
                 _currentProjectTasks = _currentProjectTasks.Where(t => t.AssigneeName == ApiClient.CurrentUserName).ToList();
             }
 
             ApplyFilters();
+            await UpdateStatsAsync(); // <-- Обновляем статистику с сервера
         }
         catch (Exception ex)
         {
-            MessageBox.Show($"Ошибка загрузки: {ex.Message}");
+            MessageBox.Show($"Ошибка загрузки: {ex.Message}", "Ошибка API", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+    }
+
+    private async Task UpdateStatsAsync()
+    {
+        try
+        {
+            var summary = await _apiClient.GetProjectSummaryAsync(_currentProjectId);
+            ProjectStatsText.Text = $"Всего задач: {summary.TotalTasks} | Выполнено: {summary.CompletedTasks} | В работе: {summary.InProgressTasks}";
+        }
+        catch (Exception ex)
+        {
+            // Если не удалось получить статистику с сервера, считаем локально
+            int total = _currentProjectTasks.Count;
+            int done = _currentProjectTasks.Count(t => t.Status == "Done");
+            int inProgress = _currentProjectTasks.Count(t => t.Status == "InProgress");
+            ProjectStatsText.Text = $"Всего задач: {total} | Выполнено: {done} | В работе: {inProgress}";
         }
     }
 
@@ -136,12 +141,6 @@ public partial class DashboardWindow : Window
 
         var result = query.ToList();
         TasksListBox.ItemsSource = result;
-
-        int total = result.Count;
-        int done = result.Count(t => t.Status == "Done");
-        int inProgress = result.Count(t => t.Status == "InProgress");
-
-        ProjectStatsText.Text = $"Показано задач: {total} | Выполнено: {done} | В работе: {inProgress}";
     }
 
     private async void AddTask_Click(object sender, RoutedEventArgs e)

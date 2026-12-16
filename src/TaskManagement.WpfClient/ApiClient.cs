@@ -4,6 +4,7 @@ using System.Net.Http.Json;
 using System.Threading.Tasks;
 using System.Collections.Generic;
 using System.Net.Http.Headers;
+using TaskManagement.Contracts;
 
 namespace TaskManagement.WpfClient;
 
@@ -157,6 +158,14 @@ public class ApiClient
     {
         var response = await _http.DeleteAsync($"users/{id}");
         response.EnsureSuccessStatusCode();
+    }
+
+    public async Task<AnalyticsSummaryDto> GetProjectSummaryAsync(Guid projectId)
+    {
+        var response = await _http.GetAsync($"analytics/project/{projectId}");
+        response.EnsureSuccessStatusCode();
+        var summary = await response.Content.ReadFromJsonAsync<AnalyticsSummaryDto>();
+        return summary ?? new AnalyticsSummaryDto();
     }
 
     public class LoginResponse
