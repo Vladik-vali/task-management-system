@@ -60,14 +60,29 @@ public partial class DashboardWindow : Window
             var allTasks = await _apiClient.GetTasksAsync();
             _currentProjectTasks = allTasks.Where(t => t.ProjectId == _currentProjectId).ToList();
 
-            // Сценарий обычного пользователя: показываем только его задачи
+            // Подтягиваем имена исполнителей
+            var users = await _apiClient.GetUsersAsync();
+            foreach (var task in _currentProjectTasks)
+            {
+                if (task.AssigneeId.HasValue)
+                {
+                    var user = users.FirstOrDefault(u => u.Id == task.AssigneeId.Value);
+                    task.AssigneeName = user?.Name ?? "Не назначен";
+                }
+                else
+                {
+                    task.AssigneeName = "Не назначен";
+                }
+            }
+
+            // Сценарий обычного пользователя
             if (ApiClient.CurrentUserRole != "Admin")
             {
                 _currentProjectTasks = _currentProjectTasks.Where(t => t.AssigneeName == ApiClient.CurrentUserName).ToList();
             }
 
             ApplyFilters();
-            await UpdateStatsAsync(); // <-- Обновляем статистику с сервера
+            await UpdateStatsAsync();
         }
         catch (Exception ex)
         {
