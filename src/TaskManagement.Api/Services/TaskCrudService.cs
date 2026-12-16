@@ -58,7 +58,7 @@ public class TaskCrudService : ITaskCrudService
         var task = await _context.Tasks.FindAsync(id);
         if (task == null) return false;
 
-        // Правила перехода статусов
+        // ПРАВИЛА ПЕРЕХОДА СТАТУСОВ
         if (task.Status != updatedTask.Status)
         {
             var allowed = (task.Status, updatedTask.Status) switch

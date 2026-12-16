@@ -52,4 +52,21 @@ public class AnalyticsServiceTests
         Assert.Equal(1, result.DoneTasks);
         Assert.Equal(33.3, result.CompletionPercentage);
     }
+
+    [Fact]
+    public async Task GetProjectAnalytics_OverdueTasks_Counted()
+    {
+        using var context = GetInMemoryDbContext();
+        var projectId = Guid.NewGuid();
+        context.Tasks.AddRange(
+            new TaskItem { Id = Guid.NewGuid(), ProjectId = projectId, Title = "Overdue", Status = "InProgress", Priority = "High", DueDate = DateTime.UtcNow.AddDays(-1) },
+            new TaskItem { Id = Guid.NewGuid(), ProjectId = projectId, Title = "Done", Status = "Done", Priority = "Low", DueDate = DateTime.UtcNow.AddDays(-1) }
+        );
+        await context.SaveChangesAsync();
+
+        var service = new AnalyticsService(context);
+        var result = await service.GetProjectAnalyticsAsync(projectId);
+
+        Assert.Equal(1, result.OverdueTasks); // только InProgress с просроченным сроком
+    }
 }
