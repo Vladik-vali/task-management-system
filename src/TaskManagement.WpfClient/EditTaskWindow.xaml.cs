@@ -36,7 +36,6 @@ public partial class EditTaskWindow : Window
             }
         }
 
-        // Заполняем срок
         if (task.DueDate.HasValue)
         {
             DueDatePicker.SelectedDate = task.DueDate.Value;
@@ -50,6 +49,18 @@ public partial class EditTaskWindow : Window
         NoDueDateCheckBox.Unchecked += (s, e) => DueDatePicker.IsEnabled = true;
         if (NoDueDateCheckBox.IsChecked == true)
             DueDatePicker.IsEnabled = false;
+
+        // Для не-админов блокируем все поля, кроме статуса
+        if (ApiClient.CurrentUserRole != "Admin")
+        {
+            TitleTextBox.IsEnabled = false;
+            DescriptionTextBox.IsEnabled = false;
+            PriorityComboBox.IsEnabled = false;
+            DueDatePicker.IsEnabled = false;
+            NoDueDateCheckBox.IsEnabled = false;
+            AssigneeComboBox.IsEnabled = false;
+            // StatusComboBox остаётся активным
+        }
 
         Loaded += async (s, e) => await LoadUsersAsync(task.AssigneeId);
     }
@@ -92,13 +103,11 @@ public partial class EditTaskWindow : Window
         UpdatedTask.Status = (StatusComboBox.SelectedItem as ComboBoxItem)?.Content.ToString() ?? "ToDo";
         UpdatedTask.Priority = (PriorityComboBox.SelectedItem as ComboBoxItem)?.Content.ToString() ?? "Medium";
 
-        // Срок
         if (NoDueDateCheckBox.IsChecked == true)
             UpdatedTask.DueDate = null;
         else
             UpdatedTask.DueDate = DueDatePicker.SelectedDate;
 
-        // Исполнитель
         if (AssigneeComboBox.SelectedItem is UserDto selectedUser)
             UpdatedTask.AssigneeId = selectedUser.Id;
         else

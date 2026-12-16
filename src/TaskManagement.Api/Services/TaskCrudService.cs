@@ -88,6 +88,15 @@ public class TaskCrudService : ITaskCrudService
         return true;
     }
 
+    public async Task<bool> IsUserAssigneeAsync(Guid taskId, string userName)
+    {
+        var task = await _context.Tasks.FindAsync(taskId);
+        if (task == null || !task.AssigneeId.HasValue) return false;
+
+        var user = await _context.Users.FindAsync(task.AssigneeId.Value);
+        return user != null && user.Name == userName;
+    }
+
     public async Task<bool> DeleteTaskAsync(Guid id)
     {
         var task = await _context.Tasks.FindAsync(id);

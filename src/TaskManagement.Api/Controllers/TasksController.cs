@@ -47,6 +47,26 @@ public class TasksController : ControllerBase
         var task = await _taskService.GetTaskByIdAsync(id);
         if (task == null) return NotFound();
 
+        // Получаем роль и имя текущего пользователя из JWT
+        var role = User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value;
+        var userName = User.Identity?.Name;
+
+        if (role != "Admin")
+        {
+            // Обычный пользователь может менять только статус и только своей задачи
+            var isAssignee = task.AssigneeId.HasValue &&
+                await _taskService.IsUserAssigneeAsync(task.Id, userName); // нужно добавить метод
+
+            if (!isAssignee)
+                return Forbid();
+
+            // Разрешаем менять только статус
+            task.Status = request.Status;
+            var result = await _taskService.UpdateTaskAsync(id, task);
+            return result ? NoContent() : NotFound();
+        }
+
+        // Админ может менять всё
         task.Title = request.Title;
         task.Description = request.Description ?? string.Empty;
         task.Status = request.Status;
@@ -54,8 +74,8 @@ public class TasksController : ControllerBase
         task.DueDate = request.DueDate;
         task.AssigneeId = request.AssigneeId;
 
-        var result = await _taskService.UpdateTaskAsync(id, task);
-        return result ? NoContent() : NotFound();
+        var updateResult = await _taskService.UpdateTaskAsync(id, task);
+        return updateResult ? NoContent() : NotFound();
     }
 
     [HttpPut("{id}/assign")]

@@ -21,11 +21,12 @@ public partial class DashboardWindow : Window
 
         HeaderText.Text = $"Задачи проекта: {projectTitle}";
 
+        // Для не-админов: скрываем "Добавить" и "Удалить", а "Редактировать" переименовываем
         if (ApiClient.CurrentUserRole != "Admin")
         {
             BtnAddTask.Visibility = Visibility.Collapsed;
-            BtnEditTask.Visibility = Visibility.Collapsed;
             BtnDeleteTask.Visibility = Visibility.Collapsed;
+            BtnEditTask.Content = "Изменить статус";
         }
 
         Loaded += async (s, e) =>
@@ -75,7 +76,7 @@ public partial class DashboardWindow : Window
                 }
             }
 
-            // Сценарий обычного пользователя
+            // Сценарий обычного пользователя: показываем только его задачи
             if (ApiClient.CurrentUserRole != "Admin")
             {
                 _currentProjectTasks = _currentProjectTasks.Where(t => t.AssigneeName == ApiClient.CurrentUserName).ToList();
@@ -97,15 +98,21 @@ public partial class DashboardWindow : Window
             var analytics = await _apiClient.GetProjectAnalyticsAsync(_currentProjectId);
             ProjectStatsText.Text = $"Всего задач: {analytics.TotalTasks} | Выполнено: {analytics.DoneTasks} | В работе: {analytics.InProgressTasks} | Просрочено: {analytics.OverdueTasks} | Выполнение: {analytics.CompletionPercentage}%";
         }
-        catch (Exception ex)
+        catch
         {
-            MessageBox.Show($"Ошибка загрузки аналитики: {ex.Message}");
+            // Fallback: считаем локально
+            int total = _currentProjectTasks.Count;
+            int done = _currentProjectTasks.Count(t => t.Status == "Done");
+            int inProgress = _currentProjectTasks.Count(t => t.Status == "InProgress");
+            ProjectStatsText.Text = $"Всего задач: {total} | Выполнено: {done} | В работе: {inProgress}";
         }
     }
 
     private void SearchTextBox_TextChanged(object sender, TextChangedEventArgs e) => ApplyFilters();
     private void StatusFilterComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e) => ApplyFilters();
     private void AssigneeFilterComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e) => ApplyFilters();
+    private void PriorityFilterComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e) => ApplyFilters();
+    private void DueDateFilterComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e) => ApplyFilters();
 
     private void TasksListBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
@@ -120,9 +127,6 @@ public partial class DashboardWindow : Window
             TaskDescriptionText.Text = "Выберите задачу, чтобы увидеть описание...";
         }
     }
-
-    private void PriorityFilterComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e) => ApplyFilters();
-    private void DueDateFilterComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e) => ApplyFilters();
 
     private void ApplyFilters()
     {

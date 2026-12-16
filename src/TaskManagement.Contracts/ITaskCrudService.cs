@@ -13,4 +13,5 @@ public interface ITaskCrudService
     Task<bool> UpdateTaskAsync(Guid id, TaskItem updatedTask);
     Task<bool> DeleteTaskAsync(Guid id);
     Task<bool> AssignUserAsync(Guid taskId, Guid userId);
+    Task<bool> IsUserAssigneeAsync(Guid taskId, string userName);
 }
